@@ -21,6 +21,13 @@
       "action": "managed_challenge",
       "enabled": true,
       "expression": "ip.src in $bip_proxy_ranges and not starts_with(http.request.uri.path, \"/mcp\") and http.request.uri.path ne \"/healthcheck\" and not cf.client.bot"
+    },
+    {
+      "ref": "bip-challenge-catalog-scraper",
+      "description": "Challenge a scraper that copies every show, song and venue page several times a day: its two exact user agents (Windows Chrome 151, Mac Chrome 139) and the Hetzner Helsinki IPv6 range it mostly runs from",
+      "action": "managed_challenge",
+      "enabled": true,
+      "expression": "(http.user_agent eq \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36\" or http.user_agent eq \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36\" or ip.src in {2a01:4f9::/32}) and not starts_with(http.request.uri.path, \"/mcp\") and http.request.uri.path ne \"/healthcheck\" and not cf.client.bot"
     }
   ]
 }
