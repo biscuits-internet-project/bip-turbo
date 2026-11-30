@@ -15,6 +15,7 @@ on:
           - restart-redis
           - prune-docker
           - stop-builder
+          - inspect-cloudflare
 
 concurrency:
   group: deploy-web-app
@@ -197,6 +198,15 @@ jobs:
           echo ""
           echo "=== Totals ==="
           awk '{ n++; b += $1 } END { printf "%d keys, %.1f MB\n", n, b/1048576 }' census.txt
+
+      # Read-only look at the live Cloudflare rulesets: inspect_live.py only sends GETs and
+      # prints statuses, error codes, refs, field names and counts, never values, because
+      # run logs on this public repo are world-readable. Both secrets are masked before use.
+      - name: Inspect live Cloudflare rules (read-only)
+        if: inputs.action == 'inspect-cloudflare'
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: ops/cloudflare/with-secrets.sh python3 ops/cloudflare/inspect_live.py
 
       - name: Reboot redis accessory
         if: inputs.action == 'restart-redis'
