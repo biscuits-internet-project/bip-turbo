@@ -57,6 +57,15 @@ describe("reportServerError", () => {
     expect(logger.error).not.toHaveBeenCalled();
   });
 
+  test.each([
+    "The `request.url` origin does not match `origin` header from a forwarded action request. Aborting the action.",
+    "`origin` header is not a valid URL. Aborting the action.",
+  ])("ignores React Router rejecting a cross-site form post: %s", (message) => {
+    reportServerError(new Error(message), new Request("https://discobiscuits.net/", { method: "POST" }));
+
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
   test("logs the Error wrapped inside a 5xx route error", () => {
     const inner = new Error("loader failed");
 

@@ -18,6 +18,9 @@ export function reportServerError(error: unknown, request: Request): void {
   if (request.signal.aborted) return;
   // Unknown URLs (mostly bots) and bad requests are the client's problem.
   if (isRouteErrorResponse(error) && error.status < 500) return;
+  // React Router answers a form post from another site with a 400, but throws a plain Error
+  // (both messages end this way), so it would otherwise look like a server failure.
+  if (error instanceof Error && error.message.endsWith("Aborting the action.")) return;
 
   // A route error response wraps the real Error, which is what has the stack.
   const wrapped = isRouteErrorResponse(error) ? (error as { error?: unknown }).error : undefined;
