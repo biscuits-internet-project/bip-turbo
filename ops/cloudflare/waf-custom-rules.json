@@ -2,32 +2,18 @@
   "description": "bip custom WAF rules",
   "rules": [
     {
-      "ref": "bip-challenge-filtered-listings",
-      "description": "Challenge filtered show listings (crawlers walking filter combinations)",
+      "ref": "bip-challenge-unverified-page-loads",
+      "description": "Challenge every page load (documents and .data) from anything Cloudflare hasn't verified as a known bot; a visitor solves it once per Challenge Passage period. Exempt: API, MCP, auth callbacks and static files; link previews made on the sender's phone (iMessage and Google Messages share one user agent, WhatsApp another), since those come from people's own IPs and can't be verified; Claude fetching a page on a person's behalf (Claude-User, which Cloudflare doesn't verify); our Grafana checks. Server-side preview fetchers (Facebook, X, Slack, Discord, LinkedIn) are verified bots",
       "action": "managed_challenge",
       "enabled": true,
-      "expression": "(starts_with(lower(http.request.uri.path), \"/shows/year/\") or lower(http.request.uri.path) in {\"/shows/stats\" \"/shows/stats/\"}) and http.request.uri.query ne \"\" and not ends_with(lower(http.request.uri.path), \".data\") and not starts_with(http.request.uri.query, \"utm_\") and not cf.client.bot"
+      "expression": "http.request.method eq \"GET\" and not cf.client.bot and not starts_with(lower(http.request.uri.path), \"/api/\") and not starts_with(lower(http.request.uri.path), \"/mcp\") and not starts_with(lower(http.request.uri.path), \"/assets/\") and not starts_with(lower(http.request.uri.path), \"/.well-known/\") and not starts_with(lower(http.request.uri.path), \"/auth/\") and not lower(http.request.uri.path) in {\"/healthcheck\" \"/robots.txt\" \"/sitemap.xml\" \"/favicon.ico\" \"/manifest.json\"} and not (ends_with(http.user_agent, \"facebookexternalhit/1.1 Facebot Twitterbot/1.0\") or starts_with(http.user_agent, \"WhatsApp/\") or http.user_agent eq \"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +claude-user@anthropic.com)\" or starts_with(http.user_agent, \"Claude-User (claude-code/\") or starts_with(http.user_agent, \"Grafana k6/\") or ends_with(http.user_agent, \" GrafanaSyntheticMonitoring\"))"
     },
     {
-      "ref": "bip-challenge-outdated-browsers",
-      "description": "Challenge the user agents a daily headless-browser scraper rotates through (Chrome 118-121, Firefox 120-121, Lightpanda)",
-      "action": "managed_challenge",
+      "ref": "bip-block-anonymous-mcp-scraper",
+      "description": "Block MCP calls sending only \"Mozilla/5.0\" as their user agent: a client that made 5,500 anonymous calls in 2 hours from rotating IPs. Real MCP clients name themselves",
+      "action": "block",
       "enabled": true,
-      "expression": "(http.user_agent contains \"Chrome/118.0.0.0\" or http.user_agent contains \"Chrome/119.0.0.0\" or http.user_agent contains \"Chrome/120.0.0.0\" or http.user_agent contains \"Chrome/121.0.0.0\" or http.user_agent contains \"Firefox/120.0\" or http.user_agent contains \"Firefox/121.0\" or http.user_agent contains \"Lightpanda\") and not starts_with(http.request.uri.path, \"/mcp\") and http.request.uri.path ne \"/healthcheck\" and not cf.client.bot"
-    },
-    {
-      "ref": "bip-challenge-proxy-ranges",
-      "description": "Challenge proxy-host IP ranges a daily scraper rotates through (list bip_proxy_ranges, from proxy-ranges.txt)",
-      "action": "managed_challenge",
-      "enabled": true,
-      "expression": "ip.src in $bip_proxy_ranges and not starts_with(http.request.uri.path, \"/mcp\") and http.request.uri.path ne \"/healthcheck\" and not cf.client.bot"
-    },
-    {
-      "ref": "bip-challenge-catalog-scraper",
-      "description": "Challenge a scraper that copies every show, song and venue page several times a day: its two exact user agents (Windows Chrome 151, Mac Chrome 139) and the Hetzner Helsinki IPv6 range it mostly runs from",
-      "action": "managed_challenge",
-      "enabled": true,
-      "expression": "(http.user_agent eq \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36\" or http.user_agent eq \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36\" or ip.src in {2a01:4f9::/32}) and not starts_with(http.request.uri.path, \"/mcp\") and http.request.uri.path ne \"/healthcheck\" and not cf.client.bot"
+      "expression": "starts_with(http.request.uri.path, \"/mcp\") and http.user_agent eq \"Mozilla/5.0\""
     }
   ]
 }
