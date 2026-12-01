@@ -27,6 +27,7 @@ import { mergeDehydratedStates } from "~/lib/query-prefetch";
 import type { SessionUser } from "~/lib/session-user";
 import { toSessionUser } from "~/lib/session-user";
 import { QueryProvider } from "~/providers/query-provider";
+import { bypassedCloudflare, directOriginRefused } from "~/server/cloudflare-only";
 import { env } from "~/server/env";
 import { getRequestUser } from "~/server/request-user";
 import { services } from "~/server/services";
@@ -70,6 +71,11 @@ export type ClientSideEnv = {
   SUPABASE_STORAGE_URL: string;
   BASE_URL: string;
 };
+
+/** Runs before every loader and action, page or `.data` or resource route alike. */
+export const middleware: Route.MiddlewareFunction[] = [
+  async ({ request }, next) => (bypassedCloudflare(request) ? directOriginRefused() : next()),
+];
 
 export const links: Route.LinksFunction = () => [{ rel: "stylesheet", href: stylesheet }];
 
