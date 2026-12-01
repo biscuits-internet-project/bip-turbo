@@ -64,9 +64,9 @@ env:
     - ADMIN_API_KEY
   clear:
     APP_ENV: production
-    # Keeps /mcp open without sign-in while MCP sign-in rolls out. Test sign-in at
-    # /mcp/signin, then set this to "false" (or delete it) and deploy.
-    MCP_ALLOW_ANONYMOUS: "true"
+    # /mcp requires sign-in (an OAuth token or a personal API key). "true" would let
+    # callers without one back in, limited only per IP.
+    MCP_ALLOW_ANONYMOUS: "false"
     PORT: "8080"
     # Container-name DNS on the kamal Docker network; accessory IPs change on
     # restart, so never point this at a raw container IP.
