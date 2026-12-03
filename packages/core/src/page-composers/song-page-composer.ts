@@ -590,21 +590,30 @@ export class SongPageComposer {
     ...TRACK_FLAG_FILTER_BUILDERS,
     // "Played by musician": the track matches when the musician is in the
     // show lineup AND has no sat-out delta on this track, OR has a sit-in
-    // (present=true) delta on this track. EXISTS (not a JOIN) so the track
-    // row isn't multiplied. Parenthesized — it contains a top-level OR.
+    // (present=true) delta on this track.
+    //
+    // A JOIN to the musician's track ids rather than a per-track
+    // `EXISTS ... OR EXISTS` condition. Postgres can't estimate that OR: it
+    // guessed ~15k of 23k tracks for a guest who played 277, costed the plan
+    // past the JIT threshold, and spent ~0.5s of a ~0.55s query compiling it.
+    // The derived table is estimated from the musician's own rows, so the plan
+    // starts from them and stays cheap. UNION keeps the ids unique, so the JOIN
+    // can't multiply track rows.
     playedByMusicianId: (o) =>
       o.playedByMusicianId
         ? {
-            condition: Prisma.sql`(
-              (
-                EXISTS (SELECT 1 FROM show_musicians sm
-                        WHERE sm.show_id = tracks.show_id AND sm.musician_id = ${o.playedByMusicianId}::uuid)
+            join: Prisma.sql`JOIN (
+              SELECT t.id AS track_id
+              FROM show_musicians sm
+              JOIN tracks t ON t.show_id = sm.show_id
+              WHERE sm.musician_id = ${o.playedByMusicianId}::uuid
                 AND NOT EXISTS (SELECT 1 FROM track_musicians tm
-                        WHERE tm.track_id = tracks.id AND tm.musician_id = ${o.playedByMusicianId}::uuid AND tm.present = false)
-              )
-              OR EXISTS (SELECT 1 FROM track_musicians tm
-                        WHERE tm.track_id = tracks.id AND tm.musician_id = ${o.playedByMusicianId}::uuid AND tm.present = true)
-            )`,
+                        WHERE tm.track_id = t.id AND tm.musician_id = ${o.playedByMusicianId}::uuid AND tm.present = false)
+              UNION
+              SELECT tm.track_id
+              FROM track_musicians tm
+              WHERE tm.musician_id = ${o.playedByMusicianId}::uuid AND tm.present = true
+            ) played_by_musician ON played_by_musician.track_id = tracks.id`,
           }
         : null,
   };
