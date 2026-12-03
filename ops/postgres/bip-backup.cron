@@ -1,0 +1,13 @@
+# bip's backups. Installed as /etc/cron.d/bip-backup (root-owned, mode 644). Every app
+# on this host keeps its schedule in its own /etc/cron.d/ file, so installing or
+# removing one cannot touch another; deploy's own crontab stays empty.
+# Both jobs run as deploy, which is in the docker group. The scripts keep their
+# dumps and config under $HOME, so set it for deploy explicitly.
+# Cron's default PATH lacks /usr/local/bin, where rclone may live.
+PATH=/usr/local/bin:/usr/bin:/bin
+HOME=/home/deploy
+# 03:45 UTC (10:45 PM EST / 11:45 PM EDT): after coaching-tree (03:15) and dipstick
+# (03:30), before the Sunday 04:00 apt/prune job.
+45 3 * * * deploy /home/deploy/bin/bip-postgres-backup.sh >> /home/deploy/backups/bip-postgres-backup.log 2>&1
+# Weekly Supabase auth backup, Wednesdays 04:15 UTC (Tuesday 11:15 PM EST / 12:15 AM EDT).
+15 4 * * 3 deploy /home/deploy/bin/supabase-auth-backup.sh >> /home/deploy/backups/supabase-auth-backup.log 2>&1

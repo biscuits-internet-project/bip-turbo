@@ -5,7 +5,7 @@ Prod runs on the Hetzner VPS (`5.161.124.129`) as the Kamal accessory `bip-web-p
 | File | What it is |
 |---|---|
 | `bip-postgres-backup.sh` | Nightly dump, verify, keep 14 days in `~deploy/backups/bip-postgres`, copy to `r2:bip-postgres-backups`, keep 90 days there |
-| `bip-postgres-backup.cron` | deploy's crontab: nightly 03:45 UTC (10:45 PM EST), auth weekly Wednesdays 04:15 UTC (Tuesday 11:15 PM EST) |
+| `bip-backup.cron` | `/etc/cron.d/bip-backup`, run as deploy: nightly 03:45 UTC (10:45 PM EST), auth weekly Wednesdays 04:15 UTC (Tuesday 11:15 PM EST) |
 | `restore-drill.sh` | Restores the newest R2 dump into a throwaway container and diffs row counts with live |
 | `table-counts.sql` | Exact row count per `public` table; every restore check diffs its output |
 | `supabase-auth-backup.sh` | Weekly dump of Supabase's `auth` schema (every login), kept 28 days in `~deploy/backups/supabase-auth` and 90 days in R2 |
@@ -28,17 +28,18 @@ h 'rclone lsf r2:bip-postgres-backups && echo reachable'
 
 `no_head = true` is required. Ubuntu's rclone (1.60) re-checks each upload with `HEAD ?versionId=…`, which R2 answers with `501 Not Implemented`, so every upload fails its first attempt. The backup script verifies uploads with its own size check either way.
 
-Install the scripts and the cron entry. `crontab` replaces deploy's whole crontab, which is fine because it had none before this:
+Install the scripts as deploy, then the cron file as root. Every app on this host keeps its schedule in its own `/etc/cron.d/` file, so installing or removing one cannot touch another, and deploy's own crontab stays empty. sudo asks for the password, so run the last command in a terminal:
 
 ```bash
 scp -i ~/.ssh/hetzner_deploy ops/postgres/bip-postgres-backup.sh ops/postgres/restore-drill.sh \
-    ops/postgres/bip-postgres-backup.cron ops/postgres/table-counts.sql deploy@5.161.124.129:/tmp/
+    ops/postgres/bip-backup.cron ops/postgres/table-counts.sql deploy@5.161.124.129:/tmp/
 h 'mkdir -p ~/bin ~/backups ~/.local/share/bip-postgres
   install -m 755 /tmp/bip-postgres-backup.sh ~/bin/bip-postgres-backup.sh
   install -m 755 /tmp/restore-drill.sh ~/bin/bip-postgres-restore-drill.sh
   install -m 644 /tmp/table-counts.sql ~/.local/share/bip-postgres/table-counts.sql
-  crontab /tmp/bip-postgres-backup.cron && crontab -l | tail -1
-  rm /tmp/bip-postgres-backup.sh /tmp/restore-drill.sh /tmp/bip-postgres-backup.cron /tmp/table-counts.sql'
+  rm /tmp/bip-postgres-backup.sh /tmp/restore-drill.sh /tmp/table-counts.sql'
+ssh -t -i ~/.ssh/hetzner_deploy deploy@5.161.124.129 \
+  'sudo install -o root -g root -m 644 /tmp/bip-backup.cron /etc/cron.d/bip-backup && rm /tmp/bip-backup.cron'
 ```
 
 **Honeybadger check-in:** in Honeybadger, open the project's Check-Ins and add "bip postgres backup", Simple, every 1 day, 2-hour grace. Then:
