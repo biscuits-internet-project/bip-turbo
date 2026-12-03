@@ -425,25 +425,27 @@ describe("buildFilterQuery", () => {
     expect(sql).not.toContain("annotations");
   });
 
-  // The "played by musician" filter resolves to an EXISTS condition (not a
-  // JOIN — a JOIN over the bridge tables would multiply track rows). It must
-  // express lineup-minus-sat-outs OR sit-ins: a track counts when the
-  // musician is in the show lineup and has no sat-out delta, OR has a
-  // present=true delta on that track.
-  test("playedByMusicianId produces an EXISTS condition over the lineup and delta tables", () => {
-    const { conditions, extraJoins } = SongPageComposer.buildFilterQuery([], {
-      playedByMusicianId: "11111111-1111-1111-1111-111111111111",
-    });
+  // The "played by musician" filter joins the musician's own track ids:
+  // lineup tracks minus sat-outs, UNIONed with sit-in tracks. It must NOT be a
+  // per-track `EXISTS ... OR EXISTS` WHERE condition — Postgres misestimates
+  // that OR by ~50x, which pushed the musician profile's performances query
+  // past the JIT threshold and made a 30ms query take 500ms+. UNION (not UNION
+  // ALL) keeps each track id once, so the JOIN can't multiply track rows.
+  test("playedByMusicianId joins the musician's track ids instead of an OR condition", () => {
+    const musicianId = "11111111-1111-1111-1111-111111111111";
+    const { conditions, extraJoins } = SongPageComposer.buildFilterQuery([], { playedByMusicianId: musicianId });
 
-    expect(conditions).toHaveLength(1);
-    expect(extraJoins).toHaveLength(0);
-    const sql = conditions[0].strings.join(" ");
-    // In-lineup branch over show_musicians, sat-out exclusion + sit-in branch
-    // over track_musicians (present), ORed together.
-    expect(sql).toContain("show_musicians");
-    expect(sql).toContain("track_musicians");
-    expect(sql).toContain("present");
-    expect(sql).toMatch(/EXISTS.*OR.*EXISTS/s);
+    expect(conditions).toHaveLength(0);
+    expect(extraJoins).toHaveLength(1);
+    const join = extraJoins[0];
+    const sql = join.strings.join(" ");
+    // Lineup branch over show_musicians with the sat-out exclusion, then the
+    // sit-in branch over track_musicians, deduplicated.
+    expect(sql).toMatch(/FROM show_musicians.*NOT EXISTS.*present = false.*UNION\s+SELECT.*present = true/s);
+    expect(sql).not.toMatch(/UNION ALL/);
+    expect(sql).toContain("ON played_by_musician.track_id = tracks.id");
+    // Every branch is scoped to this musician.
+    expect(join.values).toEqual([musicianId, musicianId, musicianId]);
   });
 
   // "Split" = the same song played 2+ times in one show (broken into pieces
