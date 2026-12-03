@@ -14,6 +14,13 @@
       "action": "block",
       "enabled": true,
       "expression": "starts_with(http.request.uri.path, \"/mcp\") and http.user_agent eq \"Mozilla/5.0\""
+    },
+    {
+      "ref": "bip-block-shapbot",
+      "description": "Block ShapBot. Cloudflare verifies it (AI Search), so it skips the page challenge and the per-IP rate limit, and it crawls every page once at up to ~1,000 a minute from a handful of Google Cloud IPs. On 2026-11-29 that took bip-web from 405MB to 1,346MB in 5 minutes. The Free plan's single rate-limit rule counts per IP only, so it can't pace a crawler spread over IPs",
+      "action": "block",
+      "enabled": true,
+      "expression": "http.user_agent contains \"ShapBot\""
     }
   ]
 }
