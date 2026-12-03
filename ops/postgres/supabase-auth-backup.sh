@@ -3,7 +3,7 @@
 # Weekly dump of Supabase's auth schema (user accounts, identities, sessions).
 # Supabase Auth still holds every login, and the free plan keeps no backups, so
 # this is the only copy outside Supabase. Installed at
-# ~/bin/supabase-auth-backup.sh for the deploy user and run from its crontab.
+# ~/bin/supabase-auth-backup.sh for the deploy user and run from /etc/cron.d/bip-backup.
 #
 # pg_dump runs in a throwaway pgvector/pgvector:pg18 container (the image the
 # nightly backup already uses), so the host needs no Postgres client. The

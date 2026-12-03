@@ -2,7 +2,7 @@
 #
 # Nightly dump of the bip Postgres database, kept on the host and copied off it.
 # Installed at ~/bin/bip-postgres-backup.sh for the deploy user (docker group, no
-# root needed) and run from its crontab. Modeled on dipstick-backup.sh on the same host.
+# root needed) and run from /etc/cron.d/bip-backup. Modeled on dipstick-backup.sh on the same host.
 #
 # pg_dump runs inside the bip-web-postgres container, so the client always matches
 # the server version and no password is needed (the image trusts its local socket).
