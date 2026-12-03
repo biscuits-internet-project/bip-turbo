@@ -66,7 +66,7 @@ describe("shared caching of public pages", () => {
     return headers.get("Cache-Control");
   }
 
-  const HOUR = "public, max-age=0, s-maxage=3600";
+  const DAY = "public, max-age=0, s-maxage=86400";
   const FIVE_MINUTES = "public, max-age=0, s-maxage=300";
 
   // An edit purges these by exact URL, so they can hold a long TTL.
@@ -79,7 +79,7 @@ describe("shared caching of public pages", () => {
     "/authors/trey-parker",
     "/shows/2024-04-06-red-rocks",
     "/about",
-  ])("%s stays at the edge for an hour", (path) => expect(policyFor(path)).toBe(HOUR));
+  ])("%s stays at the edge for a day", (path) => expect(policyFor(path)).toBe(DAY));
 
   // Nothing purges these by name, so they self-heal quickly.
   test.each([
@@ -105,7 +105,7 @@ describe("shared caching of public pages", () => {
 
   // A client-side navigation reads the `.data` twin, never the document.
   test("single-fetch twins get the same policy as their page", () => {
-    expect(policyFor("/songs/jam.data")).toBe(HOUR);
+    expect(policyFor("/songs/jam.data")).toBe(DAY);
     expect(policyFor("/_root.data")).toBe(FIVE_MINUTES);
     expect(policyFor("/songs/recent.data")).toBe(FIVE_MINUTES);
   });

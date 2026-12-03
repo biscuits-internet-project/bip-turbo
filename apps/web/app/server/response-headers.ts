@@ -73,7 +73,12 @@ const PURGEABLE_PAGES = [
   /^\/(about|terms|privacy|community|mcp-info|calibrated-rating-algorithm)$/,
 ];
 
-const PURGEABLE_PAGE_CACHE_CONTROL = "public, max-age=0, s-maxage=3600";
+// A day, like the year listings: crawlers visit each page once per pass, so an hour
+// expired most entries before the next pass came round (2026-12-03: 356 of a crawler's
+// 368 requests missed). Edits purge these by URL and every deploy purges everything.
+// What no purge covers is the community rating average embedded in the render, so a
+// day is also how stale that can get on a page nobody edits.
+const PURGEABLE_PAGE_CACHE_CONTROL = "public, max-age=0, s-maxage=86400";
 const SELF_HEALING_PAGE_CACHE_CONTROL = "public, max-age=0, s-maxage=300";
 
 /** `/shows/foo.data` and `/_root.data` are the single-fetch twins of `/shows/foo` and `/`. */
