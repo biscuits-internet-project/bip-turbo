@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Pushes bip's alert rules and dashboard to Grafana Cloud, into folder `bip`.
+#
+#   ops/grafana/push [--dry-run]
+#
+# Each rule group is replaced whole, so a rule deleted from alert-rules.json is deleted
+# in Grafana too. The token is GRAFANA_CLI_TOKEN in Doppler bip/prd_hetzner, a reference to
+# the one in hetzner/prd; it goes to curl on stdin, never in argv.
+set -euo pipefail
+
+GRAFANA_URL="https://playfulfennec1443.grafana.net"
+FOLDER="bip"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RULES="$DIR/alert-rules.json"
+DASHBOARD="$DIR/bip-overview.json"
+DRY=0
+[ "${1:-}" = "--dry-run" ] && DRY=1
+command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
+
+# Seconds between evaluations. `New app error` looks back 7 days, so it runs less often.
+interval_for() { case "$1" in bip-slow) echo 900 ;; *) echo 60 ;; esac; }
+
+TOKEN=""
+if [ "$DRY" = 0 ]; then
+  TOKEN="$(doppler secrets get GRAFANA_CLI_TOKEN --project bip --config prd_hetzner --plain)"
+  [ -n "$TOKEN" ] || { echo "GRAFANA_CLI_TOKEN is empty in Doppler bip/prd_hetzner" >&2; exit 1; }
+fi
+
+# api METHOD PATH [BODY_FILE]: fails on anything but 2xx, except a 404, which returns 44.
+api() {
+  local method="$1" path="$2" body="${3:-}" out status
+  local args=(-sS -X "$method" -H "Content-Type: application/json"
+    -H "X-Disable-Provenance: true" -w '\n%{http_code}' --config -)
+  [ -n "$body" ] && args+=(--data-binary "@$body")
+  out="$(printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" | curl "${args[@]}" "$GRAFANA_URL$path")"
+  status="${out##*$'\n'}"
+  case "$status" in
+    2??) return 0 ;;
+    404) return 44 ;;
+    *) echo "$method $path -> HTTP $status: ${out%$'\n'*}" >&2; exit 1 ;;
+  esac
+}
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+if [ "$DRY" = 1 ]; then
+  echo "GET /api/folders/$FOLDER (POST /api/folders if missing)"
+else
+  rc=0; api GET "/api/folders/$FOLDER" || rc=$?
+  if [ "$rc" = 44 ]; then
+    printf '{"uid":"%s","title":"%s"}' "$FOLDER" "$FOLDER" >"$tmp"
+    api POST /api/folders "$tmp"
+    echo "created folder $FOLDER"
+  fi
+fi
+
+for group in $(jq -r '[.[].ruleGroup] | unique | .[]' "$RULES"); do
+  jq --arg g "$group" --arg f "$FOLDER" --argjson i "$(interval_for "$group")" \
+    '{title: $g, folderUid: $f, interval: $i, rules: [.[] | select(.ruleGroup == $g)]}' "$RULES" >"$tmp"
+  path="/api/v1/provisioning/folder/$FOLDER/rule-groups/$group"
+  if [ "$DRY" = 1 ]; then
+    echo "PUT $path  $(jq -c '{interval, rules: [.rules[].uid]}' "$tmp")"
+  else
+    api PUT "$path" "$tmp"
+    echo "rule group $group: $(jq '.rules | length' "$tmp") rules"
+  fi
+done
+
+jq --arg f "$FOLDER" '{dashboard: ., folderUid: $f, overwrite: true}' "$DASHBOARD" >"$tmp"
+if [ "$DRY" = 1 ]; then
+  echo "POST /api/dashboards/db  $(jq -c '{uid: .dashboard.uid, panels: (.dashboard.panels | length)}' "$tmp")"
+else
+  api POST /api/dashboards/db "$tmp"
+  echo "dashboard $(jq -r .dashboard.uid "$tmp") pushed"
+fi
