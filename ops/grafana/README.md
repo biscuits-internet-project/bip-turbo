@@ -9,7 +9,7 @@ ops/grafana/push            # push rules and dashboard
 ops/grafana/push --dry-run  # print the requests without sending
 ```
 
-(`bun run grafana:push` does the same.) Run it from this repo's folder: bip's Doppler setup is scoped to it, and `push` reads `GRAFANA_CLI_TOKEN` from Doppler `bip/prd_hetzner`. The token is a service account (Editor) for dashboards and alerts. It is never on the server.
+(`bun run grafana:push` does the same.) Run it from this repo's folder: bip's Doppler setup is scoped to it, and `push` reads `GRAFANA_CLI_TOKEN` from Doppler `bip/prd`. The token is a service account (Editor) for dashboards and alerts. It is never on the server.
 
 `push` creates folder `bip` if it is missing, replaces each rule group whole (a rule deleted from `alert-rules.json` is deleted in Grafana), and overwrites the dashboard.
 

@@ -37,7 +37,7 @@ h() { ssh -i ~/.ssh/hetzner_deploy deploy@5.161.124.129 "$@"; }
 3. **Dump Supabase** with a PG 18 client:
    ```bash
    D=$(cd ../data && pwd)
-   doppler run -p bip -c prd_hetzner -- sh -c 'docker run --rm -e DATABASE_URL -v "'"$D"':/out" pgvector/pgvector:pg18 \
+   doppler run -p bip -c prd -- sh -c 'docker run --rm -e DATABASE_URL -v "'"$D"':/out" pgvector/pgvector:pg18 \
      sh -c "pg_dump -Fc -n public --no-owner --no-acl -f /out/cutover.dump \"\$DATABASE_URL\""'
    ```
 
@@ -49,7 +49,7 @@ h() { ssh -i ~/.ssh/hetzner_deploy deploy@5.161.124.129 "$@"; }
 
 5. **Compare row counts.** The `diff` must print nothing.
    ```bash
-   doppler run -p bip -c prd_hetzner -- sh -c 'docker run --rm -i -e DATABASE_URL pgvector/pgvector:pg18 sh -c "psql \"\$DATABASE_URL\" -At -v ON_ERROR_STOP=1"' \
+   doppler run -p bip -c prd -- sh -c 'docker run --rm -i -e DATABASE_URL pgvector/pgvector:pg18 sh -c "psql \"\$DATABASE_URL\" -At -v ON_ERROR_STOP=1"' \
      < ops/postgres/table-counts.sql > /tmp/counts-supabase.txt
    h 'docker exec -i bip-web-postgres psql -U bip -d bip -At -v ON_ERROR_STOP=1' < ops/postgres/table-counts.sql > /tmp/counts-hetzner.txt
    diff /tmp/counts-supabase.txt /tmp/counts-hetzner.txt && echo MATCH
@@ -58,13 +58,13 @@ h() { ssh -i ~/.ssh/hetzner_deploy deploy@5.161.124.129 "$@"; }
 
 6. **Switch Doppler.** Keep the Supabase URL for rollback and build the new one. `secrets set` echoes values, so its output goes to `/dev/null`. The rollback copy is written only if `DATABASE_URL` still points at Supabase, so re-running this step after a failed boot can't overwrite it with the Hetzner URL. The password is URL-safe (checked 2026-11-03), so it needs no encoding.
    ```bash
-   doppler run -p bip -c prd_hetzner --only-secrets DATABASE_URL,POSTGRES_PASSWORD -- sh -c '
+   doppler run -p bip -c prd --only-secrets DATABASE_URL,POSTGRES_PASSWORD -- sh -c '
      case "$DATABASE_URL" in
-       *supabase*) doppler secrets set -p bip -c prd_hetzner SUPABASE_DATABASE_URL="$DATABASE_URL" > /dev/null ;;
+       *supabase*) doppler secrets set -p bip -c prd SUPABASE_DATABASE_URL="$DATABASE_URL" > /dev/null ;;
        *) echo "DATABASE_URL already switched; keeping the existing SUPABASE_DATABASE_URL" ;;
      esac &&
-     doppler secrets set -p bip -c prd_hetzner DATABASE_URL="postgresql://bip:${POSTGRES_PASSWORD}@bip-web-postgres:5432/bip" > /dev/null'
-   doppler secrets get DATABASE_URL -p bip -c prd_hetzner --plain | sed -E 's#//[^@]*@#//<creds>@#'   # ...@bip-web-postgres:5432/bip
+     doppler secrets set -p bip -c prd DATABASE_URL="postgresql://bip:${POSTGRES_PASSWORD}@bip-web-postgres:5432/bip" > /dev/null'
+   doppler secrets get DATABASE_URL -p bip -c prd --plain | sed -E 's#//[^@]*@#//<creds>@#'   # ...@bip-web-postgres:5432/bip
    ```
 
 7. **Boot on the new database**, then go live.
@@ -94,9 +94,9 @@ h() { ssh -i ~/.ssh/hetzner_deploy deploy@5.161.124.129 "$@"; }
 
 ```bash
 mise exec ruby -- kamal app maintenance --message "Rolling back."
-doppler run -p bip -c prd_hetzner --only-secrets SUPABASE_DATABASE_URL -- sh -c '
+doppler run -p bip -c prd --only-secrets SUPABASE_DATABASE_URL -- sh -c '
   case "$SUPABASE_DATABASE_URL" in
-    *supabase*) doppler secrets set -p bip -c prd_hetzner DATABASE_URL="$SUPABASE_DATABASE_URL" > /dev/null && echo switched ;;
+    *supabase*) doppler secrets set -p bip -c prd DATABASE_URL="$SUPABASE_DATABASE_URL" > /dev/null && echo switched ;;
     *) echo "SUPABASE_DATABASE_URL does not point at Supabase; restore it from Doppler version history first" ;;
   esac'
 mise exec ruby -- kamal app boot

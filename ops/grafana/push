@@ -4,8 +4,8 @@
 #   ops/grafana/push [--dry-run]
 #
 # Each rule group is replaced whole, so a rule deleted from alert-rules.json is deleted
-# in Grafana too. The token is GRAFANA_CLI_TOKEN in Doppler bip/prd_hetzner, a reference to
-# the one in hetzner/prd; it goes to curl on stdin, never in argv.
+# in Grafana too. The token is GRAFANA_CLI_TOKEN in Doppler bip/prd; it goes to curl
+# on stdin, never in argv.
 set -euo pipefail
 
 GRAFANA_URL="https://playfulfennec1443.grafana.net"
@@ -22,8 +22,8 @@ interval_for() { case "$1" in bip-slow) echo 900 ;; *) echo 60 ;; esac; }
 
 TOKEN=""
 if [ "$DRY" = 0 ]; then
-  TOKEN="$(doppler secrets get GRAFANA_CLI_TOKEN --project bip --config prd_hetzner --plain)"
-  [ -n "$TOKEN" ] || { echo "GRAFANA_CLI_TOKEN is empty in Doppler bip/prd_hetzner" >&2; exit 1; }
+  TOKEN="$(doppler secrets get GRAFANA_CLI_TOKEN --project bip --config prd --plain)"
+  [ -n "$TOKEN" ] || { echo "GRAFANA_CLI_TOKEN is empty in Doppler bip/prd" >&2; exit 1; }
 fi
 
 # api METHOD PATH [BODY_FILE]: fails on anything but 2xx, except a 404, which returns 44.

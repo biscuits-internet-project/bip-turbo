@@ -64,7 +64,7 @@ jobs:
         uses: dopplerhq/cli-action@014df23b1329b615816a38eb5f473bb9000700b1 # v3
       - name: Run cron job
         # The key is read from Doppler at run time rather than duplicated as a GitHub
-        # secret, so bip/prd_hetzner stays the single source of truth: rotating it there
+        # secret, so bip/prd stays the single source of truth: rotating it there
         # is enough, with no second copy to drift out of sync. Same DOPPLER_TOKEN the
         # deploy workflow already uses to reach that config.
         env:
@@ -73,10 +73,10 @@ jobs:
           echo "Running cron job: $CRON_JOB"
           echo "Timeout: ${{ github.event.inputs.timeout || '10' }} minutes"
 
-          ADMIN_API_KEY=$(doppler secrets get ADMIN_API_KEY --project bip --config prd_hetzner --plain)
+          ADMIN_API_KEY=$(doppler secrets get ADMIN_API_KEY --project bip --config prd --plain)
 
           if [ -z "$ADMIN_API_KEY" ]; then
-            echo "❌ ADMIN_API_KEY is not set in bip/prd_hetzner; cron requests would be rejected."
+            echo "❌ ADMIN_API_KEY is not set in bip/prd; cron requests would be rejected."
             exit 1
           fi
 

@@ -15,11 +15,11 @@ Prod runs on the Hetzner VPS (`5.161.124.129`) as the Kamal accessory `bip-web-p
 
 Everything runs as `deploy`: it is in the docker group, and cron, rclone and the dumps all live in its home directory. No root needed.
 
-The R2 key is a token limited to the `bip-postgres-backups` bucket (Object Read & Write), stored in Doppler `bip/prd_hetzner` as `R2_BACKUP_ACCESS_KEY_ID` and `R2_BACKUP_SECRET_ACCESS_KEY`. These commands write deploy's rclone config without printing the key:
+The R2 key is a token limited to the `bip-postgres-backups` bucket (Object Read & Write), stored in Doppler `bip/prd` as `R2_BACKUP_ACCESS_KEY_ID` and `R2_BACKUP_SECRET_ACCESS_KEY`. These commands write deploy's rclone config without printing the key:
 
 ```bash
 h() { ssh -i ~/.ssh/hetzner_deploy deploy@5.161.124.129 "$@"; }
-doppler run -p bip -c prd_hetzner --only-secrets R2_BACKUP_ACCESS_KEY_ID,R2_BACKUP_SECRET_ACCESS_KEY,R2_ACCOUNT_ID -- sh -c '
+doppler run -p bip -c prd --only-secrets R2_BACKUP_ACCESS_KEY_ID,R2_BACKUP_SECRET_ACCESS_KEY,R2_ACCOUNT_ID -- sh -c '
   printf "[r2]\ntype = s3\nprovider = Cloudflare\naccess_key_id = %s\nsecret_access_key = %s\nendpoint = https://%s.r2.cloudflarestorage.com\nno_check_bucket = true\nno_head = true\n" \
     "$R2_BACKUP_ACCESS_KEY_ID" "$R2_BACKUP_SECRET_ACCESS_KEY" "$R2_ACCOUNT_ID"' \
   | h 'umask 077; mkdir -p ~/.config/rclone && cat > ~/.config/rclone/rclone.conf'
@@ -53,7 +53,7 @@ h 'umask 077; echo "HONEYBADGER_CHECKIN_URL=<check-in URL>" > ~/.config/bip-post
 User accounts stay in Supabase Auth, and the free plan keeps no backups, so `supabase-auth-backup.sh` dumps the `auth` schema weekly. It reads the connection string from `~/.config/bip-supabase-auth.env`, written from Doppler without printing it:
 
 ```bash
-doppler run -p bip -c prd_hetzner --only-secrets SUPABASE_DATABASE_URL -- sh -c 'printf "DATABASE_URL=%s\n" "$SUPABASE_DATABASE_URL"' \
+doppler run -p bip -c prd --only-secrets SUPABASE_DATABASE_URL -- sh -c 'printf "DATABASE_URL=%s\n" "$SUPABASE_DATABASE_URL"' \
   | h 'umask 077; mkdir -p ~/.config && cat > ~/.config/bip-supabase-auth.env'
 scp -i ~/.ssh/hetzner_deploy ops/postgres/supabase-auth-backup.sh deploy@5.161.124.129:/tmp/
 h 'install -m 755 /tmp/supabase-auth-backup.sh ~/bin/supabase-auth-backup.sh && rm /tmp/supabase-auth-backup.sh'
