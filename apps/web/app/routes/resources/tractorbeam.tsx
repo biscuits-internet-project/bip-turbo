@@ -46,7 +46,7 @@ export default function Tractorbeam() {
               It was evident that this project served as a creative spark for the band, as they played three memorable
               shows in 2007, following their Chicago debut.{" "}
               <Link
-                to="/shows/2007-04-27-gramercy-theater-new-york-ny"
+                to="/shows/2007-04-27-gramercy-theatre-new-york-ny"
                 className="text-brand-primary hover:text-brand-secondary hover:underline"
               >
                 April 27th, 2007
@@ -193,10 +193,10 @@ export default function Tractorbeam() {
               Terje), White Rabbit (Solomun), Fly Away (Crackazat). All four band members use laptops and are synced up
               through Ableton Live. Tractorbeam also played a late night show on{" "}
               <Link
-                to="/shows/2019-12-27-sony-hall-new-york-ny"
+                to="/shows/2019-12-27-playstation-theater-new-york-ny"
                 className="text-brand-primary hover:text-brand-secondary hover:underline"
               >
-                12/27/19 at Sony Music Hall in New York, NY
+                12/27/19 at the PlayStation Theater in New York, NY
               </Link>
               .
             </p>

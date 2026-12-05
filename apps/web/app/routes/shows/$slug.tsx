@@ -32,6 +32,7 @@ import { showUserDataQueryKey, trackUserRatingsQueryKey } from "~/lib/query-keys
 import { createPrefetchClient, dehydrateAndClear } from "~/lib/query-prefetch";
 import { getShowMeta, getShowStructuredData } from "~/lib/seo";
 import { formatDateLong, formatMonthDay } from "~/lib/utils";
+import { notFoundUnlessRenamed } from "~/server/renamed-slug";
 import { services } from "~/server/services";
 import { computeShowExternalSources } from "~/server/show-external-sources";
 import { computeShowUserData } from "~/server/show-user-data";
@@ -54,7 +55,7 @@ interface ShowLoaderData {
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export const loader = publicLoader(async ({ params, context }): Promise<ShowLoaderData> => {
+export const loader = publicLoader(async ({ params, context, request }): Promise<ShowLoaderData> => {
   logger.info("shows.$slug loader", { slug: params.slug });
   const slug = params.slug;
   if (!slug) throw notFound();
@@ -72,12 +73,17 @@ export const loader = publicLoader(async ({ params, context }): Promise<ShowLoad
   // Cache the setlist data (core show data that's expensive to compute)
   const cacheKey = CacheKeys.show.data(slug);
 
-  const setlist = await services.cache.getOrSet(cacheKey, async () => {
-    logger.info(`Loading setlist data from DB for ${slug}`);
-    const setlist = await services.setlists.findByShowSlug(slug);
-    if (!setlist) throw notFound();
-    return setlist;
-  });
+  const setlist = await services.cache
+    .getOrSet(cacheKey, async () => {
+      logger.info(`Loading setlist data from DB for ${slug}`);
+      const setlist = await services.setlists.findByShowSlug(slug);
+      if (!setlist) throw notFound();
+      return setlist;
+    })
+    .catch((error: unknown) => {
+      if (error instanceof Response && error.status === 404) return notFoundUnlessRenamed(request, "SHOW", slug);
+      throw error;
+    });
 
   // Load reviews, photos, adjacent shows, and the rating distribution fresh
   // (not cached - simple indexed queries). The distribution feeds the right-rail

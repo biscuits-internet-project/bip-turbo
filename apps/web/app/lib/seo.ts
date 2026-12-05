@@ -1,4 +1,4 @@
-import type { Setlist, Song, Venue } from "@bip/domain";
+import type { Setlist, Song, TourDate, Venue } from "@bip/domain";
 import { formatVenueLocation, venueAddressCountry } from "./format-venue";
 
 // SEO configuration
@@ -76,7 +76,6 @@ export function getHomeMeta() {
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -123,7 +122,6 @@ export function getShowMeta(setlist: Setlist) {
     { property: "og:type", content: "article" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -164,7 +162,6 @@ export function getShowsMeta(year?: number, searchQuery?: string) {
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -182,7 +179,6 @@ export function getSongsMeta() {
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -214,7 +210,6 @@ export function getSongMeta(song: Song & { timesPlayed?: number; debutDate?: str
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -232,7 +227,6 @@ export function getVenuesMeta() {
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -267,7 +261,6 @@ export function getVenueMeta(venue: Venue & { showCount?: number; firstShowYear?
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -293,7 +286,6 @@ export function getAuthorMeta(author: { name: string; slug: string; songCount?: 
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -336,7 +328,6 @@ export function getMusicianMeta(musician: {
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -354,7 +345,6 @@ export function getBlogsMeta() {
     { property: "og:url", content: url },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
 
@@ -382,9 +372,11 @@ export function getBlogMeta(blogPost: { title: string; blurb?: string; slug: str
     { property: "og:type", content: "article" },
     { name: "twitter:title", content: title },
     { name: "twitter:description", content: description },
-    { tagName: "link", rel: "canonical", href: url },
   ];
 }
+
+/** The band books its own shows, so it is every event's organizer. */
+const BAND_ORGANIZER = { "@type": "MusicGroup", name: SEO_CONFIG.bandName } as const;
 
 // Generate JSON-LD structured data for a show
 export function getShowStructuredData(setlist: Setlist) {
@@ -415,15 +407,115 @@ export function getShowStructuredData(setlist: Setlist) {
       : undefined,
     url: `${SEO_CONFIG.url}/shows/${show.slug}`,
     description: `Live performance by ${SEO_CONFIG.bandName}${venue ? ` at ${venue.name}` : ""} on ${new Date(show.date).toLocaleDateString()}`,
-    offers: {
-      "@type": "Offer",
-      availability: "https://schema.org/OutOfStock",
-      price: "0",
-      priceCurrency: "USD",
-    },
+    // A show is one night, so it ends the day it starts.
+    endDate: show.date,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    image: SEO_CONFIG.image,
+    organizer: BAND_ORGANIZER,
+    // No `offers`: tickets for a past show can't be bought, and an invented
+    // sold-out $0 offer is worse than none.
   };
 
   return serializeJsonLd(musicEvent);
+}
+
+/**
+ * Title and description for an /on-this-day page. The 366 pages share a layout, so
+ * each snippet leads with what is specific to its date (how many shows, which
+ * years) to keep them from reading as duplicates. A date with no shows and no
+ * jam-chart entries has nothing to index and is marked noindex.
+ */
+export function getOnThisDayMeta(page: {
+  displayLabel: string;
+  /** Years of the shows that count for stats; the description quotes their number. */
+  showYears: number[];
+  /** Every show the page lists, soundchecks included. */
+  listedShowCount: number;
+  jamChartCount: number;
+}) {
+  const { displayLabel, showYears, listedShowCount, jamChartCount } = page;
+  const title = `On This Day: ${displayLabel} – ${SEO_CONFIG.bandName} Shows & Setlists | ${SEO_CONFIG.siteName}`;
+  const years = [...showYears].sort((a, b) => a - b);
+  const showCount = years.length;
+  const span =
+    showCount === 0
+      ? ""
+      : years[0] === years[showCount - 1]
+        ? ` in ${years[0]}`
+        : ` from ${years[0]} to ${years[showCount - 1]}`;
+  const shows =
+    showCount === 0
+      ? `${SEO_CONFIG.bandName} have never played a show on ${displayLabel}.`
+      : `${SEO_CONFIG.bandName} have played ${showCount} ${showCount === 1 ? "show" : "shows"} on ${displayLabel}${span}, with full setlists.`;
+  const jams =
+    jamChartCount === 0
+      ? ""
+      : ` Plus ${jamChartCount} jam-chart ${jamChartCount === 1 ? "performance" : "performances"} from this date.`;
+  const description = `${shows}${jams}`;
+
+  return [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    ...(listedShowCount === 0 && jamChartCount === 0 ? [{ name: "robots", content: "noindex,follow" }] : []),
+  ];
+}
+
+/**
+ * Title and description for /shows/tour-dates. People search "disco biscuits tour"
+ * and see this page high in results, so the snippet names the years and the next
+ * show rather than a generic line.
+ */
+export function getTourDatesMeta(tourDates: TourDate[]) {
+  const years = [...new Set(tourDates.map((td) => td.startDateLocal.slice(0, 4)))].sort();
+  const yearSpan = years.length === 0 ? "" : ` ${years[0]}${years.length > 1 ? `–${years[years.length - 1]}` : ""}`;
+  const title = `${SEO_CONFIG.bandName} Tour Dates${yearSpan} | ${SEO_CONFIG.siteName}`;
+  const next = tourDates[0];
+  const description = next
+    ? `Upcoming Disco Biscuits tour dates and tickets. Next show: ${next.formattedStartDate} at ${next.venueName}, ${next.address}. ${tourDates.length} ${tourDates.length === 1 ? "date" : "dates"} announced.`
+    : `Upcoming Disco Biscuits tour dates and tickets. No new dates are announced right now; browse every past show and setlist instead.`;
+
+  return [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:url", content: `${SEO_CONFIG.url}/shows/tour-dates` },
+    { name: "twitter:title", content: title },
+    { name: "twitter:description", content: description },
+  ];
+}
+
+/**
+ * JSON-LD for the upcoming tour: one MusicEvent per date, with its ticket link.
+ * Upcoming events are what Google lists in event search results, so these carry
+ * every field it asks for that the tour feed can supply.
+ */
+export function getTourDatesStructuredData(tourDates: TourDate[]) {
+  const events = tourDates.map((td) => ({
+    "@context": "https://schema.org",
+    "@type": "MusicEvent",
+    name: `${SEO_CONFIG.bandName} at ${td.venueName}`,
+    // Local calendar dates: the feed's timestamp is UTC with no venue time zone,
+    // so an evening show would otherwise start the day after it ends.
+    startDate: td.startDateLocal,
+    endDate: td.endDateLocal,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: { "@type": "Place", name: td.venueName, address: td.address },
+    image: SEO_CONFIG.image,
+    description: `${SEO_CONFIG.bandName} live at ${td.venueName} in ${td.address}.`,
+    performer: { "@type": "MusicGroup", name: SEO_CONFIG.bandName },
+    organizer: BAND_ORGANIZER,
+    offers: {
+      "@type": "Offer",
+      url: td.ticketUrl,
+      availability: td.isSoldOut ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+    },
+  }));
+  return serializeJsonLd(events);
 }
 
 // Generate JSON-LD structured data for venue

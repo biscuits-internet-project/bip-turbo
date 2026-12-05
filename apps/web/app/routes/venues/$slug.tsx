@@ -15,6 +15,7 @@ import { notFound } from "~/lib/errors";
 import { showUserDataQueryKey } from "~/lib/query-keys";
 import { createPrefetchClient, dehydrateAndClear } from "~/lib/query-prefetch";
 import { getVenueMeta, getVenueStructuredData } from "~/lib/seo";
+import { notFoundUnlessRenamed } from "~/server/renamed-slug";
 import { services } from "~/server/services";
 import { computeShowExternalSources } from "~/server/show-external-sources";
 import { computeShowUserData } from "~/server/show-user-data";
@@ -34,12 +35,12 @@ interface LoaderData {
   dehydratedState: DehydratedState;
 }
 
-export const loader = publicLoader(async ({ params, context }): Promise<LoaderData> => {
+export const loader = publicLoader(async ({ params, context, request }): Promise<LoaderData> => {
   const slug = params.slug;
   if (!slug) throw notFound();
 
   const venue = await services.venues.findBySlug(slug);
-  if (!venue) throw notFound();
+  if (!venue) return notFoundUnlessRenamed(request, "VENUE", slug);
 
   // Fetch setlists for this venue
   const setlists = await services.setlists.findMany({

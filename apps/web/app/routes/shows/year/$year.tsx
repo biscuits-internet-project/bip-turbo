@@ -235,8 +235,7 @@ export function meta({ data: loaderData, location }: MetaArgs) {
   // listing's content, so a search index should treat it as a duplicate rather
   // than as one of 3^5 separate pages. `follow` still lets crawlers traverse to
   // the show pages, which is where the content worth indexing actually lives.
-  // Paired with the canonical link in `getShowsMeta`, which already points at
-  // the bare URL.
+  // Paired with the root canonical link, which always points at the bare URL.
   if (location.search) return [...base, { name: "robots", content: "noindex,follow" }];
   return base;
 }

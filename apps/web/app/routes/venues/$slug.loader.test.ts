@@ -8,8 +8,9 @@ vi.mock("~/lib/base-loaders", () => ({
 
 const findBySlug = vi.fn();
 const findSetlists = vi.fn();
+const resolve = vi.fn();
 vi.mock("~/server/services", () => ({
-  services: { venues: { findBySlug }, setlists: { findMany: findSetlists } },
+  services: { venues: { findBySlug }, setlists: { findMany: findSetlists }, slugRedirects: { resolve } },
 }));
 
 const { loader } = await import("./$slug");
@@ -19,6 +20,7 @@ describe("venues/$slug loader", () => {
   // That is a 404, not a server error, and nothing else is fetched.
   test("throws a 404 response when no venue has the slug", async () => {
     findBySlug.mockResolvedValue(null);
+    resolve.mockResolvedValue(null);
 
     const thrown = await Promise.resolve(
       loader({
@@ -31,5 +33,22 @@ describe("venues/$slug loader", () => {
     expect(thrown).toBeInstanceOf(Response);
     expect((thrown as Response).status).toBe(404);
     expect(findSetlists).not.toHaveBeenCalled();
+  });
+
+  // Editing a venue's name or city re-slugs it; its old URL goes to the venue.
+  test("redirects a renamed venue's old slug to its current page", async () => {
+    findBySlug.mockResolvedValue(null);
+    resolve.mockResolvedValue("palace-theater");
+
+    const thrown = await Promise.resolve(
+      loader({
+        params: { slug: "the-palace-theatre" },
+        request: new Request("http://x/venues/the-palace-theatre"),
+        context: {},
+      } as never),
+    ).catch((error: unknown) => error);
+
+    expect((thrown as Response).status).toBe(301);
+    expect((thrown as Response).headers.get("Location")).toBe("/venues/palace-theater");
   });
 });

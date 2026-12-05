@@ -16,3 +16,5 @@ User-agent: *
 Disallow: /shows/year/*?
 Disallow: /shows/stats?
 Disallow: /shows/stats/*?
+
+Sitemap: https://discobiscuits.net/sitemap.xml

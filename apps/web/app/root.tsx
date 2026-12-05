@@ -11,6 +11,7 @@ import {
   Scripts,
   ScrollRestoration,
   useLoaderData,
+  useLocation,
   useMatches,
   useRouteError,
 } from "react-router-dom";
@@ -23,6 +24,7 @@ import { SupabaseProvider } from "~/context/supabase-provider";
 import { GlobalSearchProvider } from "~/hooks/use-global-search";
 import { PreferencesProvider } from "~/hooks/use-preferences";
 import { browserErrorReporterScript } from "~/lib/browser-error-reporter";
+import { canonicalUrl } from "~/lib/canonical";
 import { mergeDehydratedStates } from "~/lib/query-prefetch";
 import type { SessionUser } from "~/lib/session-user";
 import { toSessionUser } from "~/lib/session-user";
@@ -169,8 +171,24 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Every page that renders gets one canonical link, built from its path (see
+ * `canonicalUrl`). Error pages render the ErrorBoundary instead, so a 404 never
+ * claims to be canonical. React 19 hoists the link into <head>.
+ */
+function CanonicalLink() {
+  const { pathname } = useLocation();
+  const matches = useMatches();
+  return <link rel="canonical" href={canonicalUrl(pathname, matches)} />;
+}
+
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <CanonicalLink />
+      <Outlet />
+    </>
+  );
 }
 
 /**

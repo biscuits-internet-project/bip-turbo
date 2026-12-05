@@ -57,21 +57,21 @@ export default function Music() {
           <ul className="list-disc pl-6 mb-4">
             <li>
               <Link
-                to="/shows/2009-12-31-the-fillmore-philadelphia-pa"
+                to="/shows/2025-07-11-the-strand-theater-providence-ri"
                 className="text-brand-primary hover:text-brand-secondary hover:underline"
               >
-                12/31/2009 - The Fillmore, Philadelphia, PA
+                07/11/2025 - The Strand Theater, Providence, RI
               </Link>{" "}
-              - Features inverted versions of "Helicopters" and "Mindless Dribble"
+              - Features an inverted "Helicopters"
             </li>
             <li>
               <Link
-                to="/shows/2010-01-16-theater-of-the-living-arts-philadelphia-pa"
+                to="/shows/2025-07-10-summer-stage-at-tree-house-charlton-ma"
                 className="text-brand-primary hover:text-brand-secondary hover:underline"
               >
-                01/16/2010 - Theater of the Living Arts, Philadelphia, PA
+                07/10/2025 - Summer Stage at Tree House, South Deerfield, MA
               </Link>{" "}
-              - Features an inverted version of "Spaga"
+              - Features an inverted "Astronaut"
             </li>
           </ul>
         </div>
@@ -103,12 +103,21 @@ export default function Music() {
           <ul className="list-disc pl-6 mb-4">
             <li>
               <Link
-                to="/shows/2009-07-24-camp-bisco-8-mariaville-ny"
+                to="/shows/2025-08-22-ardmore-music-hall-ardmore-pa"
                 className="text-brand-primary hover:text-brand-secondary hover:underline"
               >
-                07/24/2009 - Camp Bisco 8, Mariaville, NY
+                08/22/2025 - Ardmore Music Hall, Ardmore, PA
               </Link>{" "}
-              - Features a dyslexic version of "Basis for a Day"
+              - Features a dyslexic "Basis for a Day"
+            </li>
+            <li>
+              <Link
+                to="/shows/2009-07-18-indian-lookout-country-club-mariaville-ny"
+                className="text-brand-primary hover:text-brand-secondary hover:underline"
+              >
+                07/18/2009 - Camp Bisco 8, Mariaville, NY
+              </Link>{" "}
+              - Features a dyslexic "Save the Robots"
             </li>
           </ul>
         </div>
@@ -120,28 +129,6 @@ export default function Music() {
             has an A-B-C structure, the palindrome version would be played A-B-C-B-A. This creates a symmetrical
             arrangement that builds to a central point before returning to the beginning.
           </p>
-
-          <h3 className="text-xl font-semibold mb-3 mt-6 text-brand-secondary">Shows:</h3>
-          <ul className="list-disc pl-6 mb-4">
-            <li>
-              <Link
-                to="/shows/2009-12-30-the-fillmore-philadelphia-pa"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
-                12/30/2009 - The Fillmore, Philadelphia, PA
-              </Link>{" "}
-              - Features a palindrome version of "Cyclone"
-            </li>
-            <li>
-              <Link
-                to="/shows/2010-01-16-theater-of-the-living-arts-philadelphia-pa"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
-                01/16/2010 - Theater of the Living Arts, Philadelphia, PA
-              </Link>{" "}
-              - Features a palindrome version of "Astronaut"
-            </li>
-          </ul>
         </div>
 
         <div className={cardVariants({ variant: "panel", className: "rounded-lg shadow-md p-6 mb-8" })}>

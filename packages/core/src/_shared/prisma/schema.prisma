@@ -856,3 +856,26 @@ enum RateableKind {
 
   @@map("rateable_kind")
 }
+
+/// Which kind of public page a SlugRedirect belongs to.
+enum SlugEntity {
+  SHOW
+  SONG
+  VENUE
+
+  @@map("slug_entity")
+}
+
+/// A slug a show, song or venue used to have, kept so its old URL answers with a
+/// 301 to the current page instead of a 404. Edits that rename one record it, and
+/// chains are collapsed as they're written, so `new_slug` is always the live slug.
+model SlugRedirect {
+  entityType SlugEntity @map("entity_type")
+  oldSlug    String     @map("old_slug") @db.VarChar
+  newSlug    String     @map("new_slug") @db.VarChar
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@id([entityType, oldSlug], map: "slug_redirects_pkey")
+  @@index([entityType, newSlug], map: "idx_slug_redirects_new_slug")
+  @@map("slug_redirects")
+}

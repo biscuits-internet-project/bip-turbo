@@ -632,7 +632,10 @@ const ChemicalWarfareBrigade: React.FC = () => {
           <strong className="text-content-text-primary">The Chemical Warfare Brigade</strong> is the Disco Biscuits'
           second full-length rock opera, written by Marc Brownstein. It was first performed by Marc's side project,
           Electron, on August 18, 2000 at Trocadero Theatre in Philadelphia. It was debuted by The Disco Biscuits on{" "}
-          <Link to="/shows/2000-12-30" className="text-brand-primary hover:text-brand-secondary">
+          <Link
+            to="/shows/2000-12-30-the-vanderbilt-plainview-ny"
+            className="text-brand-primary hover:text-brand-secondary"
+          >
             December 30, 2000
           </Link>{" "}
           at the Vanderbilt on Long Island.

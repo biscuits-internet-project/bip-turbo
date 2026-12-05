@@ -1,8 +1,24 @@
 import type { LoaderFunctionArgs } from "react-router";
 import { logger } from "~/lib/logger";
 
+/**
+ * Pages that moved. Old links and the 2025 sitemap still send visitors and
+ * crawlers to these, so they answer with a 301 rather than a 404.
+ */
+export const LEGACY_REDIRECTS: Record<string, string> = {
+  "/tour": "/shows/tour-dates",
+  "/jam-charts": "/songs/jam-charts",
+  "/login": "/auth/login",
+  "/resources/history": "/resources/band-history",
+  "/resources/the-perfume": "/resources/perfume",
+  "/resources/touchdowns-all-day": "/resources/touchdowns",
+};
+
 export async function loader({ request }: LoaderFunctionArgs) {
   const url = new URL(request.url);
+
+  const moved = LEGACY_REDIRECTS[url.pathname.toLowerCase().replace(/\/+$/, "")];
+  if (moved) throw new Response(null, { status: 301, headers: { Location: `${moved}${url.search}` } });
 
   // Handle known DevTools and bot requests silently
   const silentPaths = [
