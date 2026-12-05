@@ -39,9 +39,16 @@ export interface TourDate {
   venueName: string;
   formattedStartDate: string;
   formattedEndDate: string;
+  /** Start time as an ISO-8601 UTC timestamp. */
   date: string;
+  /** Start and end as the venue's local calendar date, `YYYY-MM-DD`. */
+  startDateLocal: string;
+  endDateLocal: string;
   details: string;
   address: string;
+  /** Seated's ticket link, which forwards to the ticket seller. */
+  ticketUrl: string;
+  isSoldOut: boolean;
 }
 
 export type Show = z.infer<typeof showSchema>;

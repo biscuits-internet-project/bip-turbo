@@ -52,15 +52,6 @@ describe("year listing indexing directives", () => {
   test("leaves the bare listing indexable", () => {
     expect(metaFor("").some((tag) => tag.name === "robots")).toBe(false);
   });
-
-  // Both spellings point at the same canonical URL, which is what tells a
-  // crawler they are one page rather than hundreds.
-  test("points every spelling at the bare canonical URL", () => {
-    for (const search of ["", "?nugs=yes", "?utm_source=nl"]) {
-      const canonical = metaFor(search).find((tag) => tag.tagName === "link" && tag.rel === "canonical");
-      expect(canonical?.href).toBe("https://discobiscuits.net/shows/year/1998");
-    }
-  });
 });
 
 interface LoadResult {

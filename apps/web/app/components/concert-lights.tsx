@@ -22,6 +22,17 @@ interface Particle {
   size: number;
 }
 
+/**
+ * Phones and anyone who asked for less motion get no lights. Repainting a
+ * full-screen canvas every frame delays the next paint after every tap: with a
+ * phone-class CPU throttle in Chromium, taps went from about 24ms to several
+ * seconds with the lights on. Mobile was the only form factor failing Google's
+ * Interaction to Next Paint threshold (228ms against 200ms) while desktop passed.
+ */
+export function shouldAnimateLights(matchMedia: (query: string) => { matches: boolean }): boolean {
+  return !matchMedia("(pointer: coarse)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export function ConcertLights() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>(0);
@@ -29,6 +40,7 @@ export function ConcertLights() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (!shouldAnimateLights((query) => window.matchMedia(query))) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;

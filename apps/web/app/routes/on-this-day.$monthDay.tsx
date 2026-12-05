@@ -13,6 +13,7 @@ import { useSerializedLoaderData } from "~/hooks/use-serialized-loader-data";
 import { publicLoader } from "~/lib/base-loaders";
 import { showUserDataQueryKey, trackUserRatingsQueryKey } from "~/lib/query-keys";
 import { createPrefetchClient, dehydrateAndClear } from "~/lib/query-prefetch";
+import { getOnThisDayMeta } from "~/lib/seo";
 import { addDaysYearAgnostic, formatMonthDay, formatMonthDayShort, isValidMonthDay } from "~/lib/utils";
 import { services } from "~/server/services";
 import { computeShowExternalSources } from "~/server/show-external-sources";
@@ -110,10 +111,13 @@ export const loader = publicLoader(async ({ params, context }): Promise<LoaderDa
 
 export function meta({ data }: { data: LoaderData }) {
   if (!data) return [{ title: "On This Day | Biscuits Internet Project" }];
-  return [
-    { title: `On This Day: ${data.displayLabel} | Biscuits Internet Project` },
-    { name: "description", content: `Disco Biscuits shows and jam-chart performances on ${data.displayLabel}` },
-  ];
+  return getOnThisDayMeta({
+    displayLabel: data.displayLabel,
+    // A statistic, so it counts only shows that count for stats (no soundchecks).
+    showYears: data.setlists.filter((s) => s.show.countForStats).map((s) => Number(s.show.date.slice(0, 4))),
+    listedShowCount: data.setlists.length,
+    jamChartCount: data.performances.length,
+  });
 }
 
 export const clientLoader = async ({ serverLoader }: ClientLoaderFunctionArgs) => {

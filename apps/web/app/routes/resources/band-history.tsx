@@ -29,13 +29,15 @@ export const loader = publicLoader<void>(async () => {});
 
 // Define metadata for the route
 export function meta() {
+  const title = "The Disco Biscuits: Band History & Members | Biscuits Internet Project";
+  const description =
+    "How the Disco Biscuits formed at the University of Pennsylvania, where the name came from, every lineup change from Sam Altman to Allen Aucoin to Marlon Lewis, and the current members: Jon Gutwillig, Marc Brownstein, Aron Magner and Marlon Lewis.";
   return [
-    { title: "Band History" },
-    {
-      name: "description",
-      content:
-        "From their early days in Philadelphia as Zex Sea to their current lineup as The Disco Biscuits, read more about the band members, who they are, and how they came together.",
-    },
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:type", content: "article" },
   ];
 }
 
@@ -498,8 +500,8 @@ const BandHistory: React.FC = () => {
             <p>
               After a ten day break, it was back to the northeast and back to producing aural gold on a nightly basis.
               Dynamic jamming wowed crowds in Portland, ME, Burlington, VT (2 nights), and Boston.{" "}
-              <Link to="/shows/2009-02-27-the-new-higher-ground-south-burlington-vt">2/27</Link> The Very Moon &gt;
-              Vassilios and <Link to="/shows/2009-02-28-house-of-blues-boston-ma">2/28 </Link>
+              <Link to="/shows/2009-02-27-higher-ground-south-burlington-vt">2/27</Link> The Very Moon &gt; Vassilios
+              and <Link to="/shows/2009-02-28-house-of-blues-boston-ma">2/28 </Link>
               Cyclone &gt; Basis are representative of the peaks they were able to reach on this run. Winter tour
               wrapped up with March dates in Baltimore, MD and Richmond, Norfolk, and Charleston, VA. (Recommended
               listening: <Link to="/shows/2009-03-05-norva-theater-norfolk-va">3/05</Link> Abyss &gt; Spacebird) This
@@ -545,7 +547,7 @@ const BandHistory: React.FC = () => {
               <span style={{ color: "black", backgroundColor: "hotpink", padding: 4 }}>stars</span> on a nightly basis.
               Starting things off with a full performance of{" "}
               <Link to={rockOperaPath(ROCK_OPERA_SLUG.CHEMICAL_WARFARE_BRIGADE)}>Chemical Warfare Brigade</Link> in
-              Providence, RI on <Link to="/shows/2009-06-03-lupo-s-heartbreak-hotel-providence-ri">6/3</Link>, the band
+              Providence, RI on <Link to="/shows/2009-06-03-lupos-heartbreak-hotel-providence-ri">6/3</Link>, the band
               then traveled to Buffalo for a free outdoors show in Lafayette Square.{" "}
               <Link to="/shows/2009-06-05-house-of-blues-cleveland-oh">6/05</Link> in Cleveland, OH might be one of the
               most complete shows of this banner year start to finish, but it would be criminal to not at least mention

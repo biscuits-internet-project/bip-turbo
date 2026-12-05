@@ -21,6 +21,8 @@ import { RelistenService } from "../shows/relisten-service";
 import { ShowService } from "../shows/show-service";
 import { TourDatesService } from "../shows/tour-dates-service";
 import { YoutubeService } from "../shows/youtube-service";
+import { SitemapService } from "../sitemap/sitemap-service";
+import { SlugRedirectService } from "../slug-redirects/slug-redirect-service";
 import { SongService } from "../songs/song-service";
 import { StatsService } from "../stats/stats-service";
 import { TrackDurationService } from "../tracks/track-duration-service";
@@ -45,6 +47,8 @@ export interface Services {
   tracks: TrackService;
   trackDurations: TrackDurationService;
   setlists: SetlistService;
+  sitemap: SitemapService;
+  slugRedirects: SlugRedirectService;
   venues: VenueService;
   users: UserService;
   personalSongHistory: PersonalSongHistoryService;
@@ -120,6 +124,8 @@ export function createServices(container: ServiceContainer): Services {
       container.logger,
     ),
     setlists: new SetlistService(container.db, rockOperaService),
+    sitemap: new SitemapService(container.db),
+    slugRedirects: new SlugRedirectService(container.db),
     venues: new VenueService(container.db, container.logger, container.cacheInvalidation),
     users: new UserService(container.db, container.logger),
     personalSongHistory: new PersonalSongHistoryService(container.db, container.cache),

@@ -11,7 +11,6 @@ import { SHOWS_TABLE_PATH, ShowsViewToggle } from "~/components/show/shows-view-
 import { LinkButton } from "~/components/ui/link-button";
 import { useSerializedLoaderData } from "~/hooks/use-serialized-loader-data";
 import { publicLoader } from "~/lib/base-loaders";
-import { getShowsMeta } from "~/lib/seo";
 import { MEDIA_FILTER_PARAMS } from "~/lib/tri-state-filter";
 import { recordCachePolicy, recordUnrecognizedParams } from "~/server/request-counts";
 import { services } from "~/server/services";
@@ -73,7 +72,15 @@ export function headers({ loaderHeaders }: HeadersArgs): Headers {
 }
 
 export function meta({ location }: MetaArgs) {
-  const base = getShowsMeta();
+  const title = "Show Stats | Biscuits Internet Project";
+  const description =
+    "Every Disco Biscuits show in one sortable table: rating, run time, song gaps, song vintage, jam charts, photos and videos, from 1995 to today.";
+  const base = [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+  ];
 
   // Same reasoning as the year listing: every scoped or filtered spelling
   // renders a subset of the same catalog, so it is a duplicate for indexing

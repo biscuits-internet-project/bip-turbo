@@ -29,6 +29,8 @@ export * from "./shows/archive-dot-org-service";
 export * from "./shows/nugs-service";
 export * from "./shows/show-service";
 export * from "./shows/youtube-service";
+export * from "./sitemap/sitemap-service";
+export * from "./slug-redirects/slug-redirect-service";
 export * from "./tracks/track-service";
 export * from "./users/personal-song-history-service";
 export * from "./users/user-service";

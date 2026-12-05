@@ -2,7 +2,8 @@ import type { TourDate } from "@bip/domain";
 import type { RedisService } from "../_shared/redis";
 
 export class TourDatesService {
-  private readonly TOUR_DATES_KEY = "tour-dates";
+  // Versioned: bump when the cached TourDate shape changes.
+  private readonly TOUR_DATES_KEY = "tour-dates:v2";
   constructor(private readonly redis: RedisService) {}
 
   async getNextXTourDates(x: number): Promise<TourDate[]> {
@@ -34,8 +35,12 @@ export class TourDatesService {
       formattedStartDate: obj.attributes["starts-at-short"],
       formattedEndDate: obj.attributes["ends-at-short"],
       date: obj.attributes["starts-at"],
+      startDateLocal: obj.attributes["starts-at-date-local"],
+      endDateLocal: obj.attributes["ends-at-date-local"],
       details: obj.attributes.details,
       address: obj.attributes["formatted-address"],
+      ticketUrl: `https://link.seated.com/${obj.id}`,
+      isSoldOut: obj.attributes["is-sold-out"],
     }));
 
     tourDates.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -46,11 +51,15 @@ export class TourDatesService {
 
 interface TourResponse {
   included: Array<{
+    id: string;
     attributes: {
       "venue-name": string;
       "starts-at-short": string;
       "ends-at-short": string;
       "starts-at": string;
+      "starts-at-date-local": string;
+      "ends-at-date-local": string;
+      "is-sold-out": boolean;
       details: string;
       "formatted-address": string;
     };

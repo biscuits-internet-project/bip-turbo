@@ -7,6 +7,9 @@ type FilterValue = string | number | boolean | null | undefined;
 type CacheFilters = Record<string, FilterValue>;
 
 export const CacheKeys = {
+  /** Every URL in /sitemap.xml. Expires on its own; a sitemap a few hours behind is fine. */
+  sitemap: () => "sitemap:urls:v1",
+
   /**
    * Show-related cache keys
    */

@@ -202,6 +202,7 @@ export default [
 
   // Health check route
   route("healthcheck", "routes/healthcheck.tsx"),
+  route("sitemap.xml", "routes/sitemap.xml.tsx"),
 
   // Catch-all fallback to produce clean 404s for unmatched paths (e.g. stale asset URLs)
   route("*", "routes/$.tsx"),

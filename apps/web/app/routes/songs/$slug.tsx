@@ -22,24 +22,26 @@ import { searchPerformance, usePerformancePageFilters } from "~/hooks/use-perfor
 import { useSerializedLoaderData } from "~/hooks/use-serialized-loader-data";
 import { useTrackUserRatings } from "~/hooks/use-track-user-ratings";
 import { publicLoader } from "~/lib/base-loaders";
+import type { CanonicalHandle } from "~/lib/canonical";
 import { notFound } from "~/lib/errors";
 import { formatVenueLocation } from "~/lib/format-venue";
 import { pickGapTier } from "~/lib/gap-tier";
 import { showUserDataQueryKey, trackUserRatingsQueryKey } from "~/lib/query-keys";
 import { createPrefetchClient, dehydrateAndClear } from "~/lib/query-prefetch";
 import { getSongMeta, getSongStructuredData } from "~/lib/seo";
+import { notFoundUnlessRenamed } from "~/server/renamed-slug";
 import { services } from "~/server/services";
 import { computeShowUserData } from "~/server/show-user-data";
 import { computeTrackUserRatings } from "~/server/track-user-ratings";
 
 type LoaderData = SongPageView & { dehydratedState: DehydratedState };
 
-export const loader = publicLoader(async ({ params, context }: LoaderFunctionArgs): Promise<LoaderData> => {
+export const loader = publicLoader(async ({ params, context, request }: LoaderFunctionArgs): Promise<LoaderData> => {
   const slug = params.slug;
   if (!slug) throw notFound();
 
   const view = await services.songPageComposer.build(slug);
-  if (!view) throw notFound();
+  if (!view) return notFoundUnlessRenamed(request, "SONG", slug);
 
   const trackIds = view.performances.map((p) => p.trackId);
   const showIds = [...new Set(view.performances.map((p) => p.show.id))];
@@ -105,6 +107,9 @@ function ReviewNote({ notes }: { notes: string }) {
     </div>
   );
 }
+
+/** Every tab of a song (lyrics, history, ...) is one page as far as search is concerned. */
+export const handle: CanonicalHandle = { canonicalPath: (params) => `/songs/${params.slug}` };
 
 export function meta({ data }: { data: LoaderData }) {
   return getSongMeta({
