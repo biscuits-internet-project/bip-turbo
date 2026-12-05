@@ -9,7 +9,7 @@ Stack: https://playfulfennec1443.grafana.net (personal account). Metrics and log
     | curl -s -H "Authorization: Bearer $GRAFANA_CLI_TOKEN" -H "Content-Type: application/json" -d @- https://playfulfennec1443.grafana.net/api/dashboards/db'
   ```
 
-- `alert-rules.json`: the alert rules (folder `bip`, group `bip`, every 1 minute), sent by email through the `email` contact point. The weekly auth backup rule stays paused until that backup has logged its first run.
+- `alert-rules.json`: the alert rules (folder `bip`, group `bip`, every 1 minute), sent by email through the `email` contact point. The weekly auth backup rule stays paused until that backup has logged its first run. Backup failures (`ERROR` in any backup log) alert from the box-wide `Backup failed` rule in `doncote/hetzner`; the missed-backup rules stay here.
 
 - App errors: `App error burst` and `New app error` email when the app logs `level: error` lines. `New app error` looks back 7 days, so it runs in group `bip-slow` every 15 minutes. `handleError` in `entry.server.tsx` logs uncaught errors as `Uncaught server error: <type>: <message>`, so they group and alert the same way. Both the table and `New app error` group by log message and error type, not the full error text, because that text can contain IDs.
 
