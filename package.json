@@ -7,6 +7,7 @@
     "lint": "biome lint --error-on-warnings .",
     "format": "biome format . --write",
     "format:check": "biome format .",
+    "grafana:push": "ops/grafana/push",
     "typecheck": "bun run --cwd apps/web typecheck",
     "typecheck:all": "bun run -F '*' typecheck",
     "test": "bun run -F '*' test",

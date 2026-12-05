@@ -1,23 +1,47 @@
 # Grafana Cloud
 
-Stack: https://playfulfennec1443.grafana.net (personal account). Metrics and logs for the whole box come from one Grafana Alloy container managed in the `doncote/hetzner` repo, along with the contact points, the notification policy and the box-wide alerts (low memory, disk low, out-of-memory kill, monitoring agent stopped, in folder `hetzner`). This folder holds only bip's own rules and dashboard.
+Stack: https://playfulfennec1443.grafana.net (personal account). Metrics and logs for the whole box come from one Grafana Alloy container managed in the `doncote/hetzner` repo, along with the contact points, the notification policy and the box-wide alerts (low memory, disk low, out-of-memory kill, monitoring agent stopped, `Backup failed`, in folder `hetzner`). This folder holds only bip's own rules and dashboard. The conventions every app follows are in [`docs/app-monitoring.md`](https://github.com/doncote/hetzner/blob/main/docs/app-monitoring.md) in `doncote/hetzner`.
 
-- `bip-overview.json`: the "bip: overview" dashboard (folder `bip`). Edit it in Grafana, then export it here with **Share → Export → Save to file**. To push this file instead:
-  ```bash
-  doppler run -p bip -c prd_hetzner --only-secrets GRAFANA_CLI_TOKEN -- sh -c '
-    python3 -c "import json; print(json.dumps({\"dashboard\": json.load(open(\"ops/grafana/bip-overview.json\")), \"folderUid\": \"bip\", \"overwrite\": True}))" \
-    | curl -s -H "Authorization: Bearer $GRAFANA_CLI_TOKEN" -H "Content-Type: application/json" -d @- https://playfulfennec1443.grafana.net/api/dashboards/db'
-  ```
+## Pushing
 
-- `alert-rules.json`: the alert rules (folder `bip`, group `bip`, every 1 minute), sent by email through the `email` contact point. The weekly auth backup rule stays paused until that backup has logged its first run. Backup failures (`ERROR` in any backup log) alert from the box-wide `Backup failed` rule in `doncote/hetzner`; the missed-backup rules stay here.
+```bash
+ops/grafana/push            # push rules and dashboard
+ops/grafana/push --dry-run  # print the requests without sending
+```
 
-- App errors: `App error burst` and `New app error` email when the app logs `level: error` lines. `New app error` looks back 7 days, so it runs in group `bip-slow` every 15 minutes. `handleError` in `entry.server.tsx` logs uncaught errors as `Uncaught server error: <type>: <message>`, so they group and alert the same way. Both the table and `New app error` group by log message and error type, not the full error text, because that text can contain IDs.
+(`bun run grafana:push` does the same.) Run it from this repo's folder: bip's Doppler setup is scoped to it, and `push` reads `GRAFANA_CLI_TOKEN` from Doppler `bip/prd_hetzner`. The token is a service account (Editor) for dashboards and alerts. It is never on the server.
 
-- Browser errors: the `Browser errors` table shows what visitors' browsers report to `/api/client-errors`. These are logged as warnings because anyone can post to that endpoint, so they don't trigger the app error alerts.
+`push` creates folder `bip` if it is missing, replaces each rule group whole (a rule deleted from `alert-rules.json` is deleted in Grafana), and overwrites the dashboard.
 
-- Paging (Grafana IRM; the schedule and escalation chain are configured in Grafana, the contact point and policy in `doncote/hetzner`): schedule `bip on-call` → escalation chain `bip-page` → contact point `page`, which also emails. The notification policy sends `Site returning errors`, `Postgres down`, `Redis down` and `Site unreachable` from folder `bip` to `page`. Everything else is email only.
+## Files
 
-- Uptime (Synthetic Monitoring, configured in Grafana, not stored here): check `bip-healthcheck` requests `/healthcheck` every 2 minutes from Ohio and Oregon. It uses `/healthcheck` because Cloudflare can serve `/` from cache while the server is down.
+- `bip-overview.json`: the "bip: overview" dashboard (uid `bip-overview`, folder `bip`). Edit it in Grafana, then export it here with **Share → Export → Save to file**.
+- `alert-rules.json`: the alert rules, each labeled `app: bip`. Group `bip` runs every minute; group `bip-slow` runs every 15 minutes. Rules email through the `email` contact point unless listed under Paging.
+- `push`: pushes both files.
 
-Token in Doppler `bip/prd_hetzner`:
-- `GRAFANA_CLI_TOKEN`: service account (Editor) for dashboards and alerts. Never on the server.
+## Rules
+
+Titles follow the shared convention:
+
+- `App error burst` (group `bip`): 5 or more `level: error` lines from the app in 10 minutes.
+- `New app error` (group `bip-slow`): an error message not logged in the 7 days before the last hour. It looks back 7 days, so it runs every 15 minutes. `handleError` in `entry.server.tsx` logs uncaught errors as `Uncaught server error: <type>: <message>`, so they group and alert the same way. Errors are grouped by log message and error type, not the full text, because that text can contain IDs.
+- `Site returning errors`: 5xx responses from kamal-proxy (service `bip-web-web`) in 10 minutes.
+- `Site unreachable`: the `bip-healthcheck` uptime check failing or reporting nothing.
+- `Nightly backup missing`: no nightly Postgres backup upload logged in 26 hours.
+- `Postgres down`, `Redis down`.
+
+bip-specific rules: `Weekly Supabase auth backup missing` (paused until that backup has logged its first run), `Postgres connections high`, `Postgres long transaction`, `Postgres memory high`.
+
+Backup failures (`ERROR` in any backup log) alert from the box-wide `Backup failed` rule in `doncote/hetzner`; the missed-backup rules stay here.
+
+## Paging
+
+`Site returning errors`, `Site unreachable`, `Postgres down` and `Redis down` from folder `bip` page through Grafana IRM: schedule `bip on-call` → escalation chain `bip-page` → contact point `page`, which also emails. The schedule and chain are configured in Grafana; the contact point and notification policy are in `doncote/hetzner`. Everything else is email only.
+
+## Browser errors
+
+The `Browser errors` dashboard table shows what visitors' browsers report to `/api/client-errors`. These are logged as warnings because anyone can post to that endpoint, so they don't trigger the app error alerts.
+
+## Uptime check
+
+Synthetic Monitoring check `bip-healthcheck` (configured in Grafana, not stored here) requests `/healthcheck` every 2 minutes from Ohio and Oregon. It uses `/healthcheck` because Cloudflare can serve `/` from cache while the server is down.

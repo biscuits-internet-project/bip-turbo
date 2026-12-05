@@ -1,7 +1,7 @@
 [
   {
     "uid": "bip-backup-nightly-missing",
-    "title": "Nightly Postgres backup missing",
+    "title": "Nightly backup missing",
     "ruleGroup": "bip",
     "folderUID": "bip",
     "condition": "C",
@@ -137,7 +137,7 @@
         },
         "model": {
           "refId": "A",
-          "expr": "sum(count_over_time({container=\"kamal-proxy\"} | json | service=\"bip-web-web\" | status >= 500 [10m]))",
+          "expr": "sum(count_over_time({container=\"kamal-proxy\"} | json | msg=\"Request\" | service=\"bip-web-web\" | status >= 500 [10m]))",
           "instant": true,
           "queryType": "instant"
         }
