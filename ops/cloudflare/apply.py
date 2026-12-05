@@ -1,7 +1,7 @@
 """Replace the zone's custom WAF, rate limiting and cache rules with the JSON files here,
 after syncing the account IP list the WAF rules reference (proxy-ranges.txt).
 
-Run: doppler run -p bip -c prd_hetzner -- python3 ops/cloudflare/apply.py
+Run: doppler run -p bip -c prd -- python3 ops/cloudflare/apply.py
 Needs CLOUDFLARE_SECURITY_TOKEN (Zone WAF edit, Account Filter Lists edit) and CLOUDFLARE_ZONE_ID.
 """
 

@@ -1479,7 +1479,7 @@ function syncApiKey(): string {
   if (!key) {
     throw new Error(
       "PROD_ADMIN_API_KEY is not set. The sync reads production through an authenticated " +
-        "endpoint; set it in Doppler (bip/dev) to the value of ADMIN_API_KEY in bip/prd_hetzner.",
+        "endpoint; set it in Doppler (bip/dev) to the value of ADMIN_API_KEY in bip/prd.",
     );
   }
   return key;
