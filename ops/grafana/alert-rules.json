@@ -516,12 +516,12 @@
         "refId": "A",
         "datasourceUid": "grafanacloud-prom",
         "relativeTimeRange": {
-          "from": 600,
+          "from": 900,
           "to": 0
         },
         "model": {
           "refId": "A",
-          "expr": "sum(rate(probe_all_success_sum{job=\"bip-healthcheck\"}[6m])) / sum(rate(probe_all_success_count{job=\"bip-healthcheck\"}[6m]))",
+          "expr": "sum(rate(probe_all_success_sum{job=\"bip-healthcheck\"}[15m])) / sum(rate(probe_all_success_count{job=\"bip-healthcheck\"}[15m]))",
           "instant": true
         }
       },

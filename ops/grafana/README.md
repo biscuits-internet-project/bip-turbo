@@ -44,4 +44,4 @@ The `Browser errors` dashboard table shows what visitors' browsers report to `/a
 
 ## Uptime check
 
-Synthetic Monitoring check `bip-healthcheck` (configured in Grafana, not stored here) requests `/healthcheck` every 2 minutes from Ohio and Oregon. It uses `/healthcheck` because Cloudflare can serve `/` from cache while the server is down.
+Synthetic Monitoring check `bip-healthcheck` requests `/healthcheck` every 5 minutes from Ohio and Oregon. It is defined in `doncote/hetzner` (`grafana/checks/`) with the other apps' checks and applied with `gcx`. It uses `/healthcheck` because Cloudflare can serve `/` from cache while the server is down.
