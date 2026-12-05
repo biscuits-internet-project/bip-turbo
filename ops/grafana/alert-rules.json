@@ -15,7 +15,7 @@
         },
         "model": {
           "refId": "A",
-          "expr": "sum(count_over_time({job=\"backups\", filename=\"/host/backups/bip-postgres-backup.log\"} |= \"uploaded:\" [26h]))",
+          "expr": "sum(count_over_time({job=\"backups\", app=\"bip\"} |= \"uploaded:\" [26h]))",
           "instant": true,
           "queryType": "instant"
         }

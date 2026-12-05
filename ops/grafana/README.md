@@ -25,7 +25,7 @@ Titles follow the shared convention:
 
 - `App error burst` (group `bip`): 5 or more `level: error` lines from the app in 10 minutes.
 - `New app error` (group `bip-slow`): an error message not logged in the 7 days before the last hour. It looks back 7 days, so it runs every 15 minutes. `handleError` in `entry.server.tsx` logs uncaught errors as `Uncaught server error: <type>: <message>`, so they group and alert the same way. Errors are grouped by log message and error type, not the full text, because that text can contain IDs.
-- `Site returning errors`: 5xx responses from kamal-proxy (service `bip-web-web`) in 10 minutes.
+- `Site returning errors`: 10 or more 5xx responses from kamal-proxy (service `bip-web-web`) in 10 minutes. The threshold is higher than the other apps (5) because bip's traffic is much higher.
 - `Site unreachable`: the `bip-healthcheck` uptime check failing or reporting nothing.
 - `Nightly backup missing`: no nightly Postgres backup upload logged in 26 hours.
 - `Postgres down`, `Redis down`.
