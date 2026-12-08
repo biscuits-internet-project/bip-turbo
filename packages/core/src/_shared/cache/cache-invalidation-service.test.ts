@@ -286,7 +286,10 @@ describe("public API (v1) response caches", () => {
   // Every v1 response is cached under api-v1:*. Any edit to shows, setlists, songs
   // or venues can change some of them, so each of those invalidations wipes them all.
   test.each([
-    ["invalidateShow", (s: CacheInvalidationService) => s.invalidateShow("2001-12-31")],
+    [
+      "invalidateShowComprehensive",
+      (s: CacheInvalidationService) => s.invalidateShowComprehensive("id", "2001-12-31", [2001]),
+    ],
     ["invalidateShowListings", (s: CacheInvalidationService) => s.invalidateShowListings([2001])],
     ["invalidateSongCaches", (s: CacheInvalidationService) => s.invalidateSongCaches()],
     ["invalidateVenue", (s: CacheInvalidationService) => s.invalidateVenue("the-trocadero")],
@@ -294,6 +297,14 @@ describe("public API (v1) response caches", () => {
     const { service, cache } = makeWithEdge();
     await invalidate(service);
     expect(cache.delPattern).toHaveBeenCalledWith(CacheKeys.apiV1.all());
+  });
+
+  // Reviews call invalidateShow alone and aren't part of the API, so a review
+  // must not throw away the cached whole-catalog aggregates.
+  test("invalidateShow alone (a review) leaves them", async () => {
+    const { service, cache } = makeWithEdge();
+    await service.invalidateShow("2001-12-31");
+    expect(cache.delPattern).not.toHaveBeenCalledWith(CacheKeys.apiV1.all());
   });
 
   test("response keys sit under the wiped prefix and don't depend on param order", () => {

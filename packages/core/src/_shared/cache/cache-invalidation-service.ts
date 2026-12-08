@@ -34,8 +34,10 @@ export class CacheInvalidationService {
     this.logger.info(`Invalidating show cache for slug: ${slug}`);
 
     // Redis first: a visitor who misses at the edge mid-purge must not re-cache the old setlist.
+    // The public API's caches are wiped by invalidateShowListings, which every
+    // show and setlist edit runs alongside this; a review runs this alone and
+    // doesn't touch anything the API serves.
     await this.cache.del(CacheKeys.show.data(slug));
-    await this.cache.delPattern(CacheKeys.apiV1.all());
     await this.cloudflareCache?.purgePaths([`/shows/${slug}`]);
   }
 
