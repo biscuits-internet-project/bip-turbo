@@ -81,7 +81,7 @@ const linkClass = "text-brand-secondary hover:underline";
 
 export default function Developers() {
   return (
-    <div className="container mx-auto px-4 py-10 max-w-4xl">
+    <div className="container mx-auto px-4 py-10 max-w-7xl">
       <div className="text-center mb-12">
         <div className="inline-flex items-center justify-center p-3 mb-5 rounded-full bg-brand-secondary/20">
           <Code2 className="h-8 w-8 text-brand-secondary" />
