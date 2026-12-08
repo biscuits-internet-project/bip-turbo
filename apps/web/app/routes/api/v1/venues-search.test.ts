@@ -1,0 +1,149 @@
+import type { LoaderFunctionArgs } from "react-router-dom";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const consumeRateLimit = vi.fn().mockResolvedValue({ limit: 30, remaining: 29, resetSeconds: 10 });
+vi.mock("~/server/api-caller", () => ({
+  authenticateApiCaller: vi.fn().mockResolvedValue({ kind: "apiKey", userId: "u1" }),
+  apiCallerIdentity: () => "user:u1",
+  raisedLimit: () => undefined,
+}));
+vi.mock("~/server/rate-limit", () => ({ consumeRateLimit, rateLimitHeaders: () => ({}) }));
+vi.mock("~/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+
+const venuesFindMany = vi.fn();
+const venuesFindBySlug = vi.fn();
+const getShowAggregates = vi.fn();
+const showListingList = vi.fn();
+const search = vi.fn();
+const getOrSet = vi.fn((_key: string, fetcher: () => Promise<unknown>) => fetcher());
+vi.mock("~/server/services", () => ({
+  services: {
+    venues: { findMany: venuesFindMany, findBySlug: venuesFindBySlug, getShowAggregates },
+    showListing: { list: showListingList },
+    postgresSearch: { search },
+    cache: { getOrSet },
+  },
+}));
+
+const { loader: venuesLoader } = await import("./venues");
+const { loader: venueLoader } = await import("./venues.$slug");
+const { loader: searchLoader } = await import("./search");
+const { loader: seguesLoader } = await import("./segues");
+
+const trocadero = {
+  id: "v1",
+  slug: "the-trocadero",
+  name: "The Trocadero",
+  city: "Philadelphia",
+  state: "PA",
+  country: "USA",
+};
+const fillmore = {
+  id: "v2",
+  slug: "the-fillmore",
+  name: "The Fillmore",
+  city: "San Francisco",
+  state: "CA",
+  country: "USA",
+};
+
+async function get(loader: typeof venuesLoader, path: string, params: Record<string, string> = {}) {
+  const args = {
+    request: new Request(`https://discobiscuits.net/api/v1${path}`, { headers: { Authorization: "Bearer x" } }),
+    params,
+    context: {},
+  } as unknown as LoaderFunctionArgs;
+  const response = (await loader(args)) as Response;
+  return { status: response.status, body: await response.json() };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  venuesFindMany.mockResolvedValue([trocadero, fillmore]);
+  getShowAggregates.mockResolvedValue([
+    { venueId: "v1", showCount: 9, statsShowCount: 7, firstDate: "1999-01-01", lastDate: "2004-04-04" },
+  ]);
+});
+
+describe("GET /api/v1/venues", () => {
+  test("reports the stats-only show count", async () => {
+    const { body } = await get(venuesLoader, "/venues");
+    const troc = body.data.find((v: { slug: string }) => v.slug === "the-trocadero");
+    expect(troc).toMatchObject({ showCount: 7, firstShowDate: "1999-01-01", lastShowDate: "2004-04-04" });
+    expect(body.data.find((v: { slug: string }) => v.slug === "the-fillmore").showCount).toBe(0);
+  });
+
+  test("filters by state and by a name or city search", async () => {
+    expect((await get(venuesLoader, "/venues?state=PA")).body.data.map((v: { slug: string }) => v.slug)).toEqual([
+      "the-trocadero",
+    ]);
+    expect((await get(venuesLoader, "/venues?q=san fran")).body.data.map((v: { slug: string }) => v.slug)).toEqual([
+      "the-fillmore",
+    ]);
+  });
+});
+
+describe("GET /api/v1/venues/:slug", () => {
+  test("returns the venue with a page of its shows", async () => {
+    venuesFindBySlug.mockResolvedValue(trocadero);
+    showListingList.mockResolvedValue({ shows: [], hasMore: false });
+    const { status, body } = await get(venueLoader, "/venues/the-trocadero?limit=10", { slug: "the-trocadero" });
+    expect(status).toBe(200);
+    expect(body.data.venue).toMatchObject({ slug: "the-trocadero", showCount: 7 });
+    expect(body.data.shows).toEqual([]);
+    expect(showListingList).toHaveBeenCalledWith(
+      expect.objectContaining({ venueSlug: "the-trocadero", statsOnly: false, offset: 0, limit: 10 }),
+    );
+  });
+
+  test("an unknown venue is a 404", async () => {
+    venuesFindBySlug.mockResolvedValue(null);
+    expect((await get(venueLoader, "/venues/nope", { slug: "nope" })).status).toBe(404);
+  });
+});
+
+describe("GET /api/v1/search", () => {
+  test("searches without logging, on the search budget", async () => {
+    search.mockResolvedValue({
+      results: [
+        { entityType: "song", entitySlug: "basis-for-a-day", displayText: "Basis for a Day" },
+        { entityType: "track", entitySlug: "t", displayText: "a track" },
+      ],
+    });
+    const { status, body } = await get(searchLoader, "/search?q=basis");
+    expect(status).toBe(200);
+    expect(search).toHaveBeenCalledWith("basis", { limit: 30, log: false });
+    expect(consumeRateLimit).toHaveBeenCalledWith(expect.any(Request), "search", "user:u1", undefined);
+    expect(body.data).toEqual([{ type: "song", slug: "basis-for-a-day", title: "Basis for a Day", date: null }]);
+  });
+});
+
+describe("GET /api/v1/segues", () => {
+  test("requires a sequence", async () => {
+    expect((await get(seguesLoader, "/segues")).status).toBe(400);
+  });
+
+  test("returns the shows where the sequence was played", async () => {
+    search.mockResolvedValue({
+      results: [
+        {
+          entityType: "show",
+          entitySlug: "2001-12-31",
+          url: "/shows/2001-12-31",
+          date: "2001-12-31",
+          venueName: "Venue",
+        },
+        { entityType: "song", entitySlug: "basis-for-a-day", url: "/songs/basis-for-a-day" },
+      ],
+    });
+    const { body } = await get(seguesLoader, "/segues?sequence=Basis > Helicopters&venue=Fillmore");
+    expect(search).toHaveBeenCalledWith("Fillmore Basis > Helicopters", { limit: 50, log: false });
+    expect(body.data).toEqual([{ show: { slug: "2001-12-31", date: "2001-12-31" }, venueName: "Venue", set: null }]);
+  });
+
+  test("a single song isn't a segue", async () => {
+    const { status } = await get(seguesLoader, "/segues?sequence=Basis");
+    expect(status).toBe(400);
+    expect(search).not.toHaveBeenCalled();
+  });
+});

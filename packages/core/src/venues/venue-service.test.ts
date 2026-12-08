@@ -53,6 +53,7 @@ describe("VenueService.getShowAggregates", () => {
       {
         venue_id: "v1",
         show_count: 3,
+        stats_show_count: 2,
         years: [2019, 2017],
         first_slug: "2017-08-15-the-camp-bisco",
         first_date: "2017-08-15",
@@ -68,6 +69,7 @@ describe("VenueService.getShowAggregates", () => {
       {
         venueId: "v1",
         showCount: 3,
+        statsShowCount: 2,
         years: [2019, 2017],
         firstSlug: "2017-08-15-the-camp-bisco",
         firstDate: "2017-08-15",
@@ -90,6 +92,19 @@ describe("VenueService.getShowAggregates", () => {
     const sql = joinSqlFromCall(queryRaw.mock.calls[0]).toLowerCase();
     expect(sql).toContain("group by");
     expect(sql).toContain("day_order");
+  });
+
+  // The public API's venue show count is a statistic, so it counts only
+  // count_for_stats shows, through the shared predicate.
+  test("counts stats shows separately with the shared stats predicate", async () => {
+    const queryRaw = vi.fn().mockResolvedValue([]);
+    const service = new VenueService({ $queryRaw: queryRaw } as never, logger);
+
+    await service.getShowAggregates();
+
+    const sql = joinSqlFromCall(queryRaw.mock.calls[0]).toLowerCase();
+    expect(sql).toContain("count(*) filter (where ?)::int as stats_show_count");
+    expect(sql).toContain("shows.count_for_stats = true");
   });
 });
 

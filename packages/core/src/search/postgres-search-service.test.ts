@@ -50,3 +50,26 @@ describe("PostgresSearchService query cap", () => {
     await expect(new PostgresSearchService(db, logger).search("a".repeat(200))).resolves.toBeDefined();
   });
 });
+
+describe("PostgresSearchService search history", () => {
+  // The public API searches with log: false so machine traffic stays out of the
+  // site's search analytics. The website keeps logging.
+  function setup() {
+    const db = { $queryRawUnsafe: vi.fn().mockResolvedValue([]), $queryRaw: vi.fn().mockResolvedValue([]) } as never;
+    const history = { create: vi.fn().mockResolvedValue({ id: "h1" }) };
+    return { service: new PostgresSearchService(db, logger, history as never), history };
+  }
+
+  test("logs by default", async () => {
+    const { service, history } = setup();
+    await service.search("basis", { limit: 10 });
+    expect(history.create).toHaveBeenCalled();
+  });
+
+  test("log: false skips the history row", async () => {
+    const { service, history } = setup();
+    const response = await service.search("basis", { limit: 10, log: false });
+    expect(history.create).not.toHaveBeenCalled();
+    expect(response.searchHistoryId).toBeUndefined();
+  });
+});

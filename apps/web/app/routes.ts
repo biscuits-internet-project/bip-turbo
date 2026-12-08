@@ -170,6 +170,10 @@ export default [
     route("v1/songs", "routes/api/v1/songs.tsx"),
     route("v1/songs/:slug", "routes/api/v1/songs.$slug.tsx"),
     route("v1/songs/:slug/performances", "routes/api/v1/songs.$slug.performances.tsx"),
+    route("v1/venues", "routes/api/v1/venues.tsx"),
+    route("v1/venues/:slug", "routes/api/v1/venues.$slug.tsx"),
+    route("v1/search", "routes/api/v1/search.tsx"),
+    route("v1/segues", "routes/api/v1/segues.tsx"),
   ]),
 
   // Admin routes

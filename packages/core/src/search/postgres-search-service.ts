@@ -34,6 +34,8 @@ type ShowResult = {
 
 export interface SearchOptions {
   limit: number;
+  /** Write a search_histories row (default true). The public API passes false. */
+  log?: boolean;
 }
 
 const DEFAULT_SEARCH_LIMIT = 30;
@@ -106,7 +108,7 @@ export class PostgresSearchService {
       const results = await this.performSearch(query, safeOptions);
 
       // Log the search to analytics
-      const searchHistoryId = await this.logSearch(query, results);
+      const searchHistoryId = options.log === false ? undefined : await this.logSearch(query, results);
 
       return {
         results,
@@ -118,7 +120,7 @@ export class PostgresSearchService {
       });
 
       // Log the failed search
-      await this.logSearch(query, []);
+      if (options.log !== false) await this.logSearch(query, []);
 
       throw error;
     }
