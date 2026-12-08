@@ -15,12 +15,13 @@ const venuesFindBySlug = vi.fn();
 const getShowAggregates = vi.fn();
 const showListingList = vi.fn();
 const search = vi.fn();
+const searchSegues = vi.fn();
 const getOrSet = vi.fn((_key: string, fetcher: () => Promise<unknown>) => fetcher());
 vi.mock("~/server/services", () => ({
   services: {
     venues: { findMany: venuesFindMany, findBySlug: venuesFindBySlug, getShowAggregates },
     showListing: { list: showListingList },
-    postgresSearch: { search },
+    postgresSearch: { search, searchSegues },
     cache: { getOrSet },
   },
 }));
@@ -146,21 +147,26 @@ describe("GET /api/v1/segues", () => {
   });
 
   test("returns the shows where the sequence was played", async () => {
-    search.mockResolvedValue({
-      results: [
-        {
-          entityType: "show",
-          entitySlug: "2001-12-31",
-          url: "/shows/2001-12-31",
-          date: "2001-12-31",
-          venueName: "Venue",
-        },
-        { entityType: "song", entitySlug: "basis-for-a-day", url: "/songs/basis-for-a-day" },
-      ],
-    });
+    searchSegues.mockResolvedValue([
+      {
+        entityType: "show",
+        entitySlug: "2001-12-31",
+        url: "/shows/2001-12-31",
+        date: "2001-12-31",
+        venueName: "Venue",
+      },
+    ]);
     const { body } = await get(seguesLoader, "/segues?sequence=Basis > Helicopters&venue=Fillmore");
-    expect(search).toHaveBeenCalledWith("Fillmore Basis > Helicopters", { limit: 50, log: false });
+    expect(searchSegues).toHaveBeenCalledWith("Fillmore Basis > Helicopters", { limit: 50, log: false });
+    expect(search).not.toHaveBeenCalled();
     expect(body.data).toEqual([{ show: { slug: "2001-12-31", date: "2001-12-31" }, venueName: "Venue", set: null }]);
+  });
+
+  test("songs the catalog doesn't know are a 400, not show-search hits", async () => {
+    searchSegues.mockResolvedValue(null);
+    const { status, body } = await get(seguesLoader, "/segues?sequence=Basis > Notarealsong");
+    expect(status).toBe(400);
+    expect(body.error.message).toMatch(/two songs/);
   });
 
   test("a single song isn't a segue", async () => {

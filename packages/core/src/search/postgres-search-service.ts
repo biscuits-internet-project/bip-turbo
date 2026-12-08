@@ -710,17 +710,30 @@ export class PostgresSearchService {
     `;
   }
 
+  /**
+   * Segue matches only, for the public API: null when the query resolves fewer
+   * than two known songs (where `search` would fall back to a show search).
+   * Never written to search history.
+   */
+  async searchSegues(query: string, options: SearchOptions): Promise<SearchResult[] | null> {
+    assertSearchQuery(query);
+    return this.findSegueMatches(query, { ...options, limit: clampSearchLimit(options.limit) });
+  }
+
   private async searchWithSegues(query: string, options: SearchOptions): Promise<SearchResult[]> {
+    const matches = await this.findSegueMatches(query, options);
+    if (matches) return matches;
+    // Not a valid segue search, fall back to regular search
+    const showResults = await this.performShowSearch(this.normalizeQuery(query), [], [], options.limit);
+    return this.convertShowResultsToSearchResults(showResults);
+  }
+
+  private async findSegueMatches(query: string, options: SearchOptions): Promise<SearchResult[] | null> {
     this.logger.info(`Performing segue search for: "${query}"`);
 
     // Parse the query to extract venue and segue sequence
     const parsed = await this.segueQueryParser.parse(query);
-
-    if (parsed.segueSequence.length < 2) {
-      // Not a valid segue search, fall back to regular search
-      const showResults = await this.performShowSearch(this.normalizeQuery(query), [], [], options.limit);
-      return this.convertShowResultsToSearchResults(showResults);
-    }
+    if (parsed.segueSequence.length < 2) return null;
 
     // Find matching segue runs with their IDs
     const matchingRuns = await this.segueQueryParser.findMatchingSegueRuns(parsed.segueSequence);

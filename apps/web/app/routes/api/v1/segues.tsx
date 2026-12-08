@@ -10,7 +10,11 @@ export const loader = apiV1Loader({ params: segueParams, bucket: "search" }, asy
   }
 
   const query = params.venue ? `${params.venue} ${params.sequence}` : params.sequence;
-  const { results } = await services.postgresSearch.search(query, { limit: params.limit, log: false });
+  const results = await services.postgresSearch.searchSegues(query, { limit: params.limit, log: false });
+  // Fewer than two names matched catalog songs; the site's search would quietly
+  // fall back to a show search, which isn't a segue match.
+  if (!results)
+    return { invalid: 'sequence: couldn\'t match two songs from the catalog; separate song names with ">"' };
 
   const data: SegueMatch[] = results
     .filter((result) => result.url?.startsWith("/shows/") && result.date)

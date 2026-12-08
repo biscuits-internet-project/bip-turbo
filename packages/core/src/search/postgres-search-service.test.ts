@@ -73,3 +73,40 @@ describe("PostgresSearchService search history", () => {
     expect(response.searchHistoryId).toBeUndefined();
   });
 });
+
+describe("PostgresSearchService.searchSegues", () => {
+  // The public /segues endpoint must only ever return segue matches. When the
+  // parser resolves fewer than two songs, the site's search falls back to a plain
+  // show search; searchSegues reports that instead of returning look-alike hits.
+  function setup(resolvedSongs: string[]) {
+    const db = { $queryRawUnsafe: vi.fn().mockResolvedValue([]), $queryRaw: vi.fn().mockResolvedValue([]) };
+    const history = { create: vi.fn().mockResolvedValue({ id: "h1" }) };
+    const service = new PostgresSearchService(db as never, logger, history as never);
+    Object.assign(service, {
+      segueQueryParser: {
+        parse: vi.fn().mockResolvedValue({ segueSequence: resolvedSongs, venues: [] }),
+        findMatchingSegueRuns: vi.fn().mockResolvedValue([]),
+      },
+    });
+    return { service, db, history };
+  }
+
+  test("returns null, without a show search, when fewer than two songs resolve", async () => {
+    const { service, db } = setup(["song-1"]);
+    await expect(service.searchSegues("Basis > Notarealsong", { limit: 10 })).resolves.toBeNull();
+    expect(db.$queryRaw).not.toHaveBeenCalled();
+    expect(db.$queryRawUnsafe).not.toHaveBeenCalled();
+  });
+
+  test("returns the matches, and never logs the search", async () => {
+    const { service, history } = setup(["song-1", "song-2"]);
+    await expect(service.searchSegues("Basis > Helicopters", { limit: 10 })).resolves.toEqual([]);
+    expect(history.create).not.toHaveBeenCalled();
+  });
+
+  test("the site's search still falls back to a show search", async () => {
+    const { service, db } = setup(["song-1"]);
+    await service.search("Basis > Notarealsong", { limit: 10, log: false });
+    expect(db.$queryRaw.mock.calls.length + db.$queryRawUnsafe.mock.calls.length).toBeGreaterThan(0);
+  });
+});
