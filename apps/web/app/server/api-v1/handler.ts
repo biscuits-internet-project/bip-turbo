@@ -1,3 +1,4 @@
+import { InvalidSearchQueryError } from "@bip/core";
 import { parseParams } from "@bip/domain";
 import type { LoaderFunction, Params } from "react-router-dom";
 import type { z } from "zod";
@@ -90,6 +91,10 @@ export function apiV1Loader<P, T>(
         headers: { "Content-Type": "application/json", "Cache-Control": "private, max-age=60", ...headers },
       });
     } catch (error) {
+      // The search service's own query checks (length, segue chain size) are client errors.
+      if (error instanceof InvalidSearchQueryError) {
+        return errorResponse(400, "invalid_parameter", error.message, headers);
+      }
       logger.error("API v1 request failed", { error, path: new URL(request.url).pathname });
       return errorResponse(500, "internal_error", "Something went wrong on our end.", headers);
     }

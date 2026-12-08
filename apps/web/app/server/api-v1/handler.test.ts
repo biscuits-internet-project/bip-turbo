@@ -143,6 +143,20 @@ describe("apiV1Loader", () => {
     });
   });
 
+  test("a query the search service rejects as malformed is a 400, not a 500", async () => {
+    const { InvalidSearchQueryError } = await import("@bip/core");
+    authenticateApiCaller.mockResolvedValue(apiKeyCaller);
+    const loader = apiV1Loader({ params: showListParams }, async () => {
+      throw new InvalidSearchQueryError("Query must be at most 200 characters");
+    });
+    const response = await call(loader, URL_BASE, AUTH);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      error: { code: "invalid_parameter", message: "Query must be at most 200 characters" },
+    });
+    expect(logError).not.toHaveBeenCalled();
+  });
+
   test("rejects an unknown parameter", async () => {
     authenticateApiCaller.mockResolvedValue(apiKeyCaller);
     const response = await call(okLoader, `${URL_BASE}?attended=me`, AUTH);
