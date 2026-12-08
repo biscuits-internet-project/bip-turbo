@@ -167,6 +167,9 @@ export default [
     // Public read-only API: API key required, documented at /developers.
     route("v1/shows", "routes/api/v1/shows.tsx"),
     route("v1/shows/:slug", "routes/api/v1/shows.$slug.tsx"),
+    route("v1/songs", "routes/api/v1/songs.tsx"),
+    route("v1/songs/:slug", "routes/api/v1/songs.$slug.tsx"),
+    route("v1/songs/:slug/performances", "routes/api/v1/songs.$slug.performances.tsx"),
   ]),
 
   // Admin routes
