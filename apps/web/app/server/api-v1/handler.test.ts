@@ -111,6 +111,38 @@ describe("apiV1Loader", () => {
     expect(response.headers.get("RateLimit-Remaining")).toBe("0");
   });
 
+  describe("filtered catalog listings", () => {
+    const filteredLoader = apiV1Loader(
+      { params: showListParams, filtered: (params) => params.year !== undefined },
+      async () => ({ data: [], nextCursor: null }),
+    );
+
+    test("a filtered request also spends the site's filtered-listing budget", async () => {
+      authenticateApiCaller.mockResolvedValue(apiKeyCaller);
+      const response = await call(filteredLoader, `${URL_BASE}?year=1999`, AUTH);
+      expect(response.status).toBe(200);
+      expect(consumeRateLimit).toHaveBeenCalledWith(expect.any(Request), "v1", "user:u1", undefined);
+      expect(consumeRateLimit).toHaveBeenCalledWith(expect.any(Request), "filteredListing", "user:u1");
+    });
+
+    test("an unfiltered request spends only the v1 budget", async () => {
+      authenticateApiCaller.mockResolvedValue(apiKeyCaller);
+      await call(filteredLoader, URL_BASE, AUTH);
+      expect(consumeRateLimit).toHaveBeenCalledTimes(1);
+    });
+
+    test("running out of the filtered-listing budget is a documented 429", async () => {
+      authenticateApiCaller.mockResolvedValue(apiKeyCaller);
+      consumeRateLimit
+        .mockResolvedValueOnce({ limit: 300, remaining: 299, resetSeconds: 42 })
+        .mockRejectedValueOnce(new Response("{}", { status: 429, headers: { "Retry-After": "30" } }));
+      const response = await call(filteredLoader, `${URL_BASE}?year=1999`, AUTH);
+      expect(response.status).toBe(429);
+      expect((await response.json()).error.code).toBe("rate_limited");
+      expect(response.headers.get("Retry-After")).toBe("30");
+    });
+  });
+
   test("rejects an unknown parameter", async () => {
     authenticateApiCaller.mockResolvedValue(apiKeyCaller);
     const response = await call(okLoader, `${URL_BASE}?attended=me`, AUTH);

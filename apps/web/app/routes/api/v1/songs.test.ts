@@ -2,12 +2,14 @@ import { decodeCursor } from "@bip/domain";
 import type { LoaderFunctionArgs } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+const authenticateApiCaller = vi.fn().mockResolvedValue({ kind: "admin" });
 vi.mock("~/server/api-caller", () => ({
-  authenticateApiCaller: vi.fn().mockResolvedValue({ kind: "admin" }),
+  authenticateApiCaller,
   apiCallerIdentity: vi.fn(),
   raisedLimit: vi.fn(),
 }));
-vi.mock("~/server/rate-limit", () => ({ consumeRateLimit: vi.fn(), rateLimitHeaders: () => ({}) }));
+const consumeRateLimit = vi.fn();
+vi.mock("~/server/rate-limit", () => ({ consumeRateLimit, rateLimitHeaders: () => ({}) }));
 vi.mock("~/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 const authorFindBySlug = vi.fn();
@@ -154,5 +156,26 @@ describe("GET /api/v1/songs/:slug/performances", () => {
     songFindBySlug.mockResolvedValue(null);
     const { status } = await get(performancesLoader, "/songs/nope/performances", { slug: "nope" });
     expect(status).toBe(404);
+  });
+});
+
+describe("filtered-listing budget", () => {
+  test("a filtered /songs request spends the filtered-listing budget; an unfiltered one doesn't", async () => {
+    authenticateApiCaller.mockResolvedValue({ kind: "apiKey", userId: "u1" });
+    consumeRateLimit.mockResolvedValue({ limit: 300, remaining: 299, resetSeconds: 1 });
+    fetchFilteredSongs.mockResolvedValue([]);
+    const request = (path: string) =>
+      listLoader({
+        request: new Request(`https://discobiscuits.net/api/v1${path}`),
+        params: {},
+        context: {},
+      } as unknown as LoaderFunctionArgs) as Promise<Response>;
+
+    await request("/songs");
+    expect(consumeRateLimit.mock.calls.map((call) => call[1])).toEqual(["v1"]);
+    consumeRateLimit.mockClear();
+    await request("/songs?timeRange=1999");
+    expect(consumeRateLimit.mock.calls.map((call) => call[1])).toEqual(["v1", "filteredListing"]);
+    authenticateApiCaller.mockResolvedValue({ kind: "admin" });
   });
 });

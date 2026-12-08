@@ -24,7 +24,16 @@ type ApiV1Args<P> = { params: P; routeParams: Params; request: Request };
  * accepts browser sessions and charges the internal `api` budget.
  */
 export function apiV1Loader<P, T>(
-  options: { params: z.ZodType<P>; bucket?: "v1" | "search" },
+  options: {
+    params: z.ZodType<P>;
+    bucket?: "v1" | "search";
+    /**
+     * True when the request is a filtered catalog listing: the same uncached
+     * whole-catalog render the site caps with `filteredListing`, so an API key
+     * spends that budget too instead of getting 300 a minute of them.
+     */
+    filtered?: (params: P) => boolean;
+  },
   fn: (args: ApiV1Args<P>) => Promise<ApiV1Result<T>>,
 ): LoaderFunction {
   const bucket = options.bucket ?? "v1";
@@ -48,18 +57,8 @@ export function apiV1Loader<P, T>(
         const raised = bucket === "v1" ? raisedLimit(caller, "v1") : undefined;
         budget = await consumeRateLimit(request, bucket, apiCallerIdentity(caller), raised);
       } catch (thrown) {
-        if (thrown instanceof Response && thrown.status === 429) {
-          const limitHeaders: Record<string, string> = {};
-          for (const name of ["Retry-After", "RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset"]) {
-            const value = thrown.headers.get(name);
-            if (value !== null) limitHeaders[name] = value;
-          }
-          const retryAfter = limitHeaders["Retry-After"];
-          const message = retryAfter
-            ? `Rate limit reached. Try again in ${retryAfter} seconds.`
-            : "Rate limit reached. Try again shortly.";
-          return errorResponse(429, "rate_limited", message, limitHeaders);
-        }
+        const limited = rateLimitedResponse(thrown);
+        if (limited) return limited;
         if (thrown instanceof Response) return thrown;
         throw thrown;
       }
@@ -68,6 +67,16 @@ export function apiV1Loader<P, T>(
 
     const parsed = parseParams(options.params, new URL(request.url));
     if (!parsed.ok) return errorResponse(400, parsed.code, parsed.message, headers);
+
+    if (caller.kind === "apiKey" && options.filtered?.(parsed.value)) {
+      try {
+        await consumeRateLimit(request, "filteredListing", apiCallerIdentity(caller));
+      } catch (thrown) {
+        const limited = rateLimitedResponse(thrown);
+        if (limited) return limited;
+        throw thrown;
+      }
+    }
 
     try {
       const result = await fn({ params: parsed.value, routeParams, request });
@@ -85,6 +94,21 @@ export function apiV1Loader<P, T>(
       return errorResponse(500, "internal_error", "Something went wrong on our end.", headers);
     }
   };
+}
+
+/** A rate limiter's 429, rebuilt in the documented error shape with its headers kept. */
+function rateLimitedResponse(thrown: unknown): Response | null {
+  if (!(thrown instanceof Response) || thrown.status !== 429) return null;
+  const limitHeaders: Record<string, string> = {};
+  for (const name of ["Retry-After", "RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset"]) {
+    const value = thrown.headers.get(name);
+    if (value !== null) limitHeaders[name] = value;
+  }
+  const retryAfter = limitHeaders["Retry-After"];
+  const message = retryAfter
+    ? `Rate limit reached. Try again in ${retryAfter} seconds.`
+    : "Rate limit reached. Try again shortly.";
+  return errorResponse(429, "rate_limited", message, limitHeaders);
 }
 
 function errorResponse(status: number, code: string, message: string, headers: Record<string, string> = {}): Response {

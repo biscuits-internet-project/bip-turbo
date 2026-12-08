@@ -2,6 +2,7 @@ import { CacheKeys, decodeCursor, encodeCursor, type ShowListParams, showListPar
 import type { ShowExternalSources } from "~/components/setlist/show-external-badges";
 import { matchesExternalSources, matchesMediaCounts } from "~/lib/show-source-filters";
 import type { TriState } from "~/lib/tri-state-filter";
+import { isFilteredShowListing } from "~/server/api-v1/filtered";
 import { API_V1_CACHE_TTL_SECONDS, apiV1Loader } from "~/server/api-v1/handler";
 import { toShowSummary } from "~/server/api-v1/mappers";
 import { earlierOf, laterOf, resolveTimeRange } from "~/server/api-v1/time-range";
@@ -12,7 +13,7 @@ const triState = (value: boolean | undefined): TriState | undefined =>
   value === undefined ? undefined : value ? "positive" : "negative";
 
 // GET /api/v1/shows — the show listing, filtered, newest first by default.
-export const loader = apiV1Loader({ params: showListParams }, async ({ params }) => {
+export const loader = apiV1Loader({ params: showListParams, filtered: isFilteredShowListing }, async ({ params }) => {
   const range = params.timeRange ? await resolveTimeRange(params.timeRange) : {};
   if (!range) return { invalid: `timeRange: unknown time range "${params.timeRange}"` };
 
