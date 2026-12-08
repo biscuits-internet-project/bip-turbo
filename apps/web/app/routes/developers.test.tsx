@@ -29,8 +29,9 @@ describe("/developers", () => {
     expect(container.querySelector("script")).toBeNull();
   });
 
-  test("quotes the default rate limit", async () => {
+  test("quotes the default rate limit and the filtered-listing limit", async () => {
     await setupWithRouter(<Developers />);
     expect(screen.getAllByText(/300 requests a minute/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/20 filtered listings a minute/).length).toBeGreaterThan(0);
   });
 });

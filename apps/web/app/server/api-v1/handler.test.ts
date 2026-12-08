@@ -106,7 +106,9 @@ describe("apiV1Loader", () => {
     );
     const response = await call(okLoader, URL_BASE, AUTH);
     expect(response.status).toBe(429);
-    expect((await response.json()).error.code).toBe("rate_limited");
+    const { error } = await response.json();
+    expect(error.code).toBe("rate_limited");
+    expect(error.message).toMatch(/^Rate limit reached/);
     expect(response.headers.get("Retry-After")).toBe("12");
     expect(response.headers.get("RateLimit-Remaining")).toBe("0");
   });
@@ -138,7 +140,9 @@ describe("apiV1Loader", () => {
         .mockRejectedValueOnce(new Response("{}", { status: 429, headers: { "Retry-After": "30" } }));
       const response = await call(filteredLoader, `${URL_BASE}?year=1999`, AUTH);
       expect(response.status).toBe(429);
-      expect((await response.json()).error.code).toBe("rate_limited");
+      const { error } = await response.json();
+      expect(error.code).toBe("rate_limited");
+      expect(error.message).toMatch(/filtered-listing limit/);
       expect(response.headers.get("Retry-After")).toBe("30");
     });
   });

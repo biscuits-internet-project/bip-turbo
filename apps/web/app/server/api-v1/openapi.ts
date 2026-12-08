@@ -87,7 +87,7 @@ export const API_V1_ENDPOINTS: Endpoint[] = [
   {
     path: "/search",
     summary: "Search shows, songs and venues",
-    description: "Counts against the search budget (30 requests a minute).",
+    description: `Counts against the search budget (${RATE_LIMIT_DEFAULTS.search} requests a minute).`,
     params: searchQueryParams,
     response: listEnvelope(searchResultSchema),
   },
@@ -96,7 +96,7 @@ export const API_V1_ENDPOINTS: Endpoint[] = [
     summary: "Find shows where songs segued in order",
     description:
       "For example sequence=Basis > Helicopters. venue takes a venue slug. " +
-      "Counts against the search budget (30 requests a minute).",
+      `Counts against the search budget (${RATE_LIMIT_DEFAULTS.search} requests a minute).`,
     params: segueParams,
     response: listEnvelope(segueMatchSchema),
   },
@@ -172,7 +172,8 @@ export function buildOpenApiSpec(): Record<string, unknown> {
       version: "1.0.0",
       description:
         `Read-only Disco Biscuits setlist data. Send a personal API key as "Authorization: Bearer <key>". ` +
-        `${RATE_LIMIT_DEFAULTS.v1} requests a minute per user. ` +
+        `${RATE_LIMIT_DEFAULTS.v1} requests a minute per user; search and segues ${RATE_LIMIT_DEFAULTS.search} a minute; ` +
+        `filtered catalog listings also count against ${RATE_LIMIT_DEFAULTS.filteredListing} filtered listings a minute. ` +
         "Credit required: Setlist data from the Biscuits Internet Project (discobiscuits.net). See https://discobiscuits.net/developers",
     },
     servers: [{ url: "https://discobiscuits.net/api/v1" }],

@@ -54,4 +54,9 @@ describe("buildOpenApiSpec", () => {
     walk(spec, (key) => keys.add(key));
     for (const banned of ["lyrics", "tabs", "featuredLyric", "history"]) expect(keys.has(banned)).toBe(false);
   });
+
+  test("documents the filtered-listing limit", () => {
+    const info = (spec as unknown as { info: { description: string } }).info;
+    expect(info.description).toMatch(/20 filtered listings a minute/);
+  });
 });

@@ -17,8 +17,6 @@ export const meta: MetaFunction = () => [
 const API_BASE = "https://discobiscuits.net/api/v1";
 const SPEC_URL = "/api/v1/openapi.json";
 const ATTRIBUTION = "Setlist data from the Biscuits Internet Project (discobiscuits.net)";
-// The search budget is fixed; see RATE_LIMITS.search in server/rate-limit.ts.
-const SEARCH_LIMIT = 30;
 
 const CURL_EXAMPLE = `curl ${API_BASE}/shows?year=1999 \\
   -H "Authorization: Bearer $DISCOBISCUITS_API_KEY"`;
@@ -88,7 +86,10 @@ export default function Developers() {
       <Section title="Limits">
         <p>
           Each account gets {RATE_LIMIT_DEFAULTS.v1} requests a minute, shared by all of its keys. Search and segue
-          lookups have their own budget of {SEARCH_LIMIT} requests a minute. Every response says where you stand:
+          lookups have their own budget of {RATE_LIMIT_DEFAULTS.search} requests a minute. Filtered catalog listings
+          (song filters, performance filters, and the photo, video and source filters on shows) also count against{" "}
+          {RATE_LIMIT_DEFAULTS.filteredListing} filtered listings a minute, because each new combination recomputes the
+          whole catalog. Every response says where you stand:
         </p>
         <ul className="list-disc pl-6 space-y-1">
           <li>

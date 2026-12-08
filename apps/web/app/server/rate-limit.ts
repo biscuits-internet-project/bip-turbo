@@ -36,12 +36,12 @@ export function isFilteredListingRequest(url: URL): boolean {
  */
 export const RATE_LIMITS = {
   api: { limit: RATE_LIMIT_DEFAULTS.api, windowSeconds: 60 },
-  search: { limit: 30, windowSeconds: 60 },
+  search: { limit: RATE_LIMIT_DEFAULTS.search, windowSeconds: 60 },
   mcp: { limit: RATE_LIMIT_DEFAULTS.mcp, windowSeconds: 60 },
   // The public API (/api/v1), counted per user across all their keys. Kept apart
   // from `api` so browsing the site and running a script don't share one budget.
   v1: { limit: RATE_LIMIT_DEFAULTS.v1, windowSeconds: 60 },
-  filteredListing: { limit: 20, windowSeconds: 60 },
+  filteredListing: { limit: RATE_LIMIT_DEFAULTS.filteredListing, windowSeconds: 60 },
   // Shared by every caller. A crawler spread across a residential proxy network
   // sends a request or two per IP, so no per-caller budget sees it; this one caps
   // the catalog renders it can cause in total.

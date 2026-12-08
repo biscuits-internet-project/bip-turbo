@@ -73,7 +73,7 @@ export function apiV1Loader<P, T>(
       try {
         await consumeRateLimit(request, "filteredListing", apiCallerIdentity(caller));
       } catch (thrown) {
-        const limited = rateLimitedResponse(thrown);
+        const limited = rateLimitedResponse(thrown, "filtered-listing limit");
         if (limited) return limited;
         throw thrown;
       }
@@ -102,7 +102,7 @@ export function apiV1Loader<P, T>(
 }
 
 /** A rate limiter's 429, rebuilt in the documented error shape with its headers kept. */
-function rateLimitedResponse(thrown: unknown): Response | null {
+function rateLimitedResponse(thrown: unknown, budget?: string): Response | null {
   if (!(thrown instanceof Response) || thrown.status !== 429) return null;
   const limitHeaders: Record<string, string> = {};
   for (const name of ["Retry-After", "RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset"]) {
@@ -110,9 +110,8 @@ function rateLimitedResponse(thrown: unknown): Response | null {
     if (value !== null) limitHeaders[name] = value;
   }
   const retryAfter = limitHeaders["Retry-After"];
-  const message = retryAfter
-    ? `Rate limit reached. Try again in ${retryAfter} seconds.`
-    : "Rate limit reached. Try again shortly.";
+  const reached = budget ? `Rate limit reached (${budget}).` : "Rate limit reached.";
+  const message = retryAfter ? `${reached} Try again in ${retryAfter} seconds.` : `${reached} Try again shortly.`;
   return errorResponse(429, "rate_limited", message, limitHeaders);
 }
 
