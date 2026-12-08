@@ -69,6 +69,9 @@ function buildWhere(query: ShowListingQuery): Prisma.ShowWhereInput[] {
   if (query.songSlug) where.push({ tracks: { some: { song: { slug: query.songSlug } } } });
   if (query.musicianSlug) where.push({ showMusicians: { some: { musician: { slug: query.musicianSlug } } } });
   if (query.updatedSince) where.push({ contentUpdatedAt: { gte: query.updatedSince } });
+  // Unrated shows store average_rating 0, which would sort them as the lowest
+  // rated; a rating order lists only shows someone has rated.
+  if (query.sort === "rating") where.push({ ratingsCount: { gt: 0 } });
   return where;
 }
 

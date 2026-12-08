@@ -75,6 +75,16 @@ describe("ShowListingService.list", () => {
     ]);
   });
 
+  // Unrated shows store average_rating 0, so in an ascending rating sort they
+  // would outrank every real low rating. A rating order lists rated shows only.
+  test("a rating sort leaves out unrated shows", async () => {
+    const { service, findMany } = setup();
+    await service.list({ ...base, sort: "rating", order: "asc" });
+    expect(findMany.mock.calls[0][0].where.AND).toContainEqual({ ratingsCount: { gt: 0 } });
+    await service.list(base);
+    expect(findMany.mock.calls[1][0].where.AND).not.toContainEqual({ ratingsCount: { gt: 0 } });
+  });
+
   test("monthDay matches the date's month and day in any year", async () => {
     const { service, findMany } = setup();
     await service.list({ ...base, monthDay: "12-31" });

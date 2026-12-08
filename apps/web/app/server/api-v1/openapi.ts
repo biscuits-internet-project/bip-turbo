@@ -42,7 +42,8 @@ export const API_V1_ENDPOINTS: Endpoint[] = [
     summary: "List shows",
     description:
       "Newest first by default. Counts only shows in statistics unless statsOnly=false, or unless updated_since is set. " +
-      "updated_since returns shows whose facts or setlist changed at or after the time; rating changes and deleted shows are not reported.",
+      "updated_since returns shows whose facts or setlist changed at or after the time; rating changes and deleted shows are not reported. " +
+      "sort=rating lists only shows with at least one rating.",
     params: showListParams,
     response: listEnvelope(showSummarySchema),
   },
