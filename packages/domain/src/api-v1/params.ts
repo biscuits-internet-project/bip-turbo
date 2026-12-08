@@ -133,9 +133,11 @@ export type ParamErrorCode = "unknown_parameter" | "invalid_parameter";
 export type ParseParamsResult<T> = { ok: true; value: T } | { ok: false; code: ParamErrorCode; message: string };
 
 export function parseParams<T>(schema: z.ZodType<T>, url: URL): ParseParamsResult<T> {
-  const raw: Record<string, string> = {};
+  // No prototype, so a param named `toString` or `__proto__` is an ordinary key.
+  const raw: Record<string, string> = Object.create(null);
   for (const [key, value] of url.searchParams) {
-    if (key in raw) return { ok: false, code: "invalid_parameter", message: `${key} may only be given once` };
+    if (Object.hasOwn(raw, key))
+      return { ok: false, code: "invalid_parameter", message: `${key} may only be given once` };
     raw[key] = value;
   }
 

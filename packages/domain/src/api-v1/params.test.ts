@@ -13,6 +13,16 @@ describe("parseParams", () => {
   });
 
   test.each([
+    "toString",
+    "constructor",
+    "hasOwnProperty",
+    "__proto__",
+  ])("a param named like a built-in object property (%s) is just an unknown param", (name) => {
+    const result = parseParams(showListParams, url(`?${name}=1`));
+    expect(result).toMatchObject({ ok: false, code: "unknown_parameter" });
+  });
+
+  test.each([
     "?year=abc",
     "?limit=0",
     "?limit=501",
