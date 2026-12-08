@@ -61,16 +61,34 @@ beforeEach(() => {
   vi.clearAllMocks();
   venuesFindMany.mockResolvedValue([trocadero, fillmore]);
   getShowAggregates.mockResolvedValue([
-    { venueId: "v1", showCount: 9, statsShowCount: 7, firstDate: "1999-01-01", lastDate: "2004-04-04" },
+    {
+      venueId: "v1",
+      showCount: 9,
+      statsShowCount: 7,
+      firstDate: "1998-01-01",
+      lastDate: "2005-05-05",
+      statsFirstDate: "1999-01-01",
+      statsLastDate: "2004-04-04",
+    },
+    {
+      venueId: "v2",
+      showCount: 1,
+      statsShowCount: 0,
+      firstDate: "2001-01-01",
+      lastDate: "2001-01-01",
+      statsFirstDate: null,
+      statsLastDate: null,
+    },
   ]);
 });
 
 describe("GET /api/v1/venues", () => {
-  test("reports the stats-only show count", async () => {
+  test("reports stats-only counts and first/last dates", async () => {
     const { body } = await get(venuesLoader, "/venues");
     const troc = body.data.find((v: { slug: string }) => v.slug === "the-trocadero");
     expect(troc).toMatchObject({ showCount: 7, firstShowDate: "1999-01-01", lastShowDate: "2004-04-04" });
-    expect(body.data.find((v: { slug: string }) => v.slug === "the-fillmore").showCount).toBe(0);
+    const fillmore = body.data.find((v: { slug: string }) => v.slug === "the-fillmore");
+    expect(fillmore).toMatchObject({ showCount: 0, firstShowDate: null, lastShowDate: null });
   });
 
   test("filters by state and by a name or city search", async () => {
@@ -89,7 +107,11 @@ describe("GET /api/v1/venues/:slug", () => {
     showListingList.mockResolvedValue({ shows: [], hasMore: false });
     const { status, body } = await get(venueLoader, "/venues/the-trocadero?limit=10", { slug: "the-trocadero" });
     expect(status).toBe(200);
-    expect(body.data.venue).toMatchObject({ slug: "the-trocadero", showCount: 7 });
+    expect(body.data.venue).toMatchObject({ slug: "the-trocadero", showCount: 7, firstShowDate: "1999-01-01" });
+    // The whole-table venue aggregate is read through the cache, not recomputed per request.
+    expect(getOrSet).toHaveBeenCalledWith(expect.stringMatching(/^api-v1:venue-stats:/), expect.any(Function), {
+      ttl: 600,
+    });
     expect(body.data.shows).toEqual([]);
     expect(showListingList).toHaveBeenCalledWith(
       expect.objectContaining({ venueSlug: "the-trocadero", statsOnly: false, offset: 0, limit: 10 }),

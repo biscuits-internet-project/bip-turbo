@@ -59,6 +59,8 @@ describe("VenueService.getShowAggregates", () => {
         first_date: "2017-08-15",
         last_slug: "2019-12-31-the-fillmore",
         last_date: "2019-12-31",
+        stats_first_date: "2018-04-01",
+        stats_last_date: "2019-12-31",
       },
     ]);
     const service = new VenueService({ $queryRaw: queryRaw } as never, logger);
@@ -75,6 +77,8 @@ describe("VenueService.getShowAggregates", () => {
         firstDate: "2017-08-15",
         lastSlug: "2019-12-31-the-fillmore",
         lastDate: "2019-12-31",
+        statsFirstDate: "2018-04-01",
+        statsLastDate: "2019-12-31",
       },
     ]);
   });
@@ -104,6 +108,8 @@ describe("VenueService.getShowAggregates", () => {
 
     const sql = joinSqlFromCall(queryRaw.mock.calls[0]).toLowerCase();
     expect(sql).toContain("count(*) filter (where ?)::int as stats_show_count");
+    expect(sql).toContain("min(shows.date) filter (where ?) as stats_first_date");
+    expect(sql).toContain("max(shows.date) filter (where ?) as stats_last_date");
     expect(sql).toContain("shows.count_for_stats = true");
   });
 });

@@ -22,6 +22,9 @@ export interface VenueShowAggregate {
   firstDate: string;
   lastSlug: string;
   lastDate: string;
+  /** First and last count_for_stats show dates; null when the venue has none. */
+  statsFirstDate: string | null;
+  statsLastDate: string | null;
 }
 
 // Mapper functions
@@ -129,6 +132,8 @@ export class VenueService {
         first_date: string;
         last_slug: string;
         last_date: string;
+        stats_first_date: string | null;
+        stats_last_date: string | null;
       }>
     >`
       SELECT
@@ -140,7 +145,9 @@ export class VenueService {
         (array_agg(shows.slug ORDER BY ${orderAsc}))[1]  AS first_slug,
         (array_agg(shows.date ORDER BY ${orderAsc}))[1]  AS first_date,
         (array_agg(shows.slug ORDER BY ${orderDesc}))[1] AS last_slug,
-        (array_agg(shows.date ORDER BY ${orderDesc}))[1] AS last_date
+        (array_agg(shows.date ORDER BY ${orderDesc}))[1] AS last_date,
+        MIN(shows.date) FILTER (WHERE ${statsShowsSql("shows")}) AS stats_first_date,
+        MAX(shows.date) FILTER (WHERE ${statsShowsSql("shows")}) AS stats_last_date
       FROM shows
       WHERE shows.venue_id IS NOT NULL AND shows.date IS NOT NULL
       GROUP BY shows.venue_id
@@ -155,6 +162,8 @@ export class VenueService {
       firstDate: row.first_date,
       lastSlug: row.last_slug,
       lastDate: row.last_date,
+      statsFirstDate: row.stats_first_date,
+      statsLastDate: row.stats_last_date,
     }));
   }
 

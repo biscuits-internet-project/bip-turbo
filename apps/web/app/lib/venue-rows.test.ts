@@ -25,6 +25,8 @@ function aggregate(overrides: Partial<VenueShowAggregate> & Pick<VenueShowAggreg
     firstDate: "2019-01-01",
     lastSlug: "2019-12-31-show",
     lastDate: "2019-12-31",
+    statsFirstDate: "2019-01-01",
+    statsLastDate: "2019-12-31",
     ...overrides,
   };
 }
