@@ -12,29 +12,47 @@ import { computeShowExternalSources } from "~/server/show-external-sources";
 const triState = (value: boolean | undefined): TriState | undefined =>
   value === undefined ? undefined : value ? "positive" : "negative";
 
+type ShowSummary = ReturnType<typeof toShowSummary>;
+
 // GET /api/v1/shows — the show listing, filtered, newest first by default.
 export const loader = apiV1Loader({ params: showListParams, filtered: isFilteredShowListing }, async ({ params }) => {
   const range = params.timeRange ? await resolveTimeRange(params.timeRange) : {};
   if (!range) return { invalid: `timeRange: unknown time range "${params.timeRange}"` };
+  const offset = params.cursor ? (decodeCursor(params.cursor) ?? 0) : 0;
 
-  return services.cache.getOrSet(
-    CacheKeys.apiV1.response("shows", params),
-    () => listShows(params, range.from, range.to),
+  if (!isFilteredShowListing(params)) {
+    return services.cache.getOrSet(
+      CacheKeys.apiV1.response("shows", params),
+      async () => {
+        const { shows, hasMore } = await services.showListing.list({
+          ...listingQuery(params, range.from, range.to),
+          offset,
+          limit: params.limit,
+        });
+        return { data: shows.map(toShowSummary), nextCursor: hasMore ? encodeCursor(offset + params.limit) : null };
+      },
+      { ttl: API_V1_CACHE_TTL_SECONDS },
+    );
+  }
+
+  // Media and source flags aren't columns: every match is fetched and filtered in
+  // memory, so the whole filtered list is cached once (keyed without the page)
+  // and each page is a slice of it.
+  const { cursor: _cursor, limit: _limit, ...filterParams } = params;
+  const matching = await services.cache.getOrSet<ShowSummary[]>(
+    CacheKeys.apiV1.response("shows-filtered", filterParams),
+    () => filterInMemory(params, range.from, range.to),
     { ttl: API_V1_CACHE_TTL_SECONDS },
   );
+  const nextOffset = offset + params.limit;
+  return {
+    data: matching.slice(offset, nextOffset),
+    nextCursor: nextOffset < matching.length ? encodeCursor(nextOffset) : null,
+  };
 });
 
-async function listShows(params: ShowListParams, rangeFrom?: string, rangeTo?: string) {
-  const offset = params.cursor ? (decodeCursor(params.cursor) ?? 0) : 0;
-  const media = { photos: triState(params.photos), youtube: triState(params.youtube) };
-  const external = {
-    nugs: triState(params.nugs),
-    archive: triState(params.archive),
-    relisten: triState(params.relisten),
-  };
-  const filtersInMemory = Object.values({ ...media, ...external }).some((value) => value !== undefined);
-
-  const { shows, hasMore } = await services.showListing.list({
+function listingQuery(params: ShowListParams, rangeFrom?: string, rangeTo?: string) {
+  return {
     year: params.year,
     from: laterOf(params.from, rangeFrom),
     to: earlierOf(params.to, rangeTo),
@@ -49,23 +67,28 @@ async function listShows(params: ShowListParams, rangeFrom?: string, rangeTo?: s
     updatedSince: params.updated_since ? new Date(params.updated_since) : undefined,
     sort: params.sort,
     order: params.order,
-    // Media and source flags aren't columns: fetch every match, filter, then page.
-    offset: filtersInMemory ? 0 : offset,
-    limit: filtersInMemory ? null : params.limit,
+  };
+}
+
+async function filterInMemory(params: ShowListParams, rangeFrom?: string, rangeTo?: string): Promise<ShowSummary[]> {
+  const media = { photos: triState(params.photos), youtube: triState(params.youtube) };
+  const external = {
+    nugs: triState(params.nugs),
+    archive: triState(params.archive),
+    relisten: triState(params.relisten),
+  };
+  const { shows } = await services.showListing.list({
+    ...listingQuery(params, rangeFrom, rangeTo),
+    offset: 0,
+    limit: null,
   });
-
-  if (!filtersInMemory) {
-    return { data: shows.map(toShowSummary), nextCursor: hasMore ? encodeCursor(offset + params.limit) : null };
-  }
-
   const needsSources = Object.values(external).some((value) => value !== undefined);
   const sources: Record<string, ShowExternalSources> = needsSources ? await computeShowExternalSources(shows) : {};
-  const matching = shows.filter(
-    (show) =>
-      matchesMediaCounts(media, show.showPhotosCount, show.showYoutubesCount) &&
-      matchesExternalSources(external, sources[show.id]),
-  );
-  const page = matching.slice(offset, offset + params.limit);
-  const nextOffset = offset + params.limit;
-  return { data: page.map(toShowSummary), nextCursor: nextOffset < matching.length ? encodeCursor(nextOffset) : null };
+  return shows
+    .filter(
+      (show) =>
+        matchesMediaCounts(media, show.showPhotosCount, show.showYoutubesCount) &&
+        matchesExternalSources(external, sources[show.id]),
+    )
+    .map(toShowSummary);
 }

@@ -149,6 +149,27 @@ describe("GET /api/v1/shows", () => {
     expect(body.data.map((s: { slug: string }) => s.slug)).toEqual(["2001-12-30"]);
   });
 
+  test("a media filter computes the filtered list once and pages from the cache", async () => {
+    const cache = new Map<string, unknown>();
+    getOrSet.mockImplementation(async (key: string, fetcher: () => Promise<unknown>) => {
+      if (!cache.has(key)) cache.set(key, await fetcher());
+      return cache.get(key);
+    });
+    list.mockResolvedValue({
+      shows: [show("2001-12-31"), show("2001-12-30"), show("2001-12-29")],
+      hasMore: false,
+    });
+    computeShowExternalSources.mockResolvedValue({});
+
+    const first = await get(listLoader, "/shows?nugs=no&limit=2");
+    const second = await get(listLoader, `/shows?nugs=no&limit=2&cursor=${first.body.nextCursor}`);
+
+    expect(second.body.data.map((s: { slug: string }) => s.slug)).toEqual(["2001-12-29"]);
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(computeShowExternalSources).toHaveBeenCalledTimes(1);
+    getOrSet.mockImplementation((_key: string, fetcher: () => Promise<unknown>) => fetcher());
+  });
+
   test("caches the whole response by its params", async () => {
     await get(listLoader, "/shows?year=2001");
     expect(getOrSet).toHaveBeenCalledWith(expect.stringMatching(/^api-v1:shows:/), expect.any(Function), {
