@@ -42,6 +42,7 @@ export const apiTrackSchema = z.object({
   position: z.number().int(),
   song: songRefSchema,
   segue: z.string().nullable().describe('Segue into the next track, e.g. ">" or "->"'),
+  note: z.string().nullable().describe("Curated note on a standout version"),
   footnotes: z.array(z.string()),
   flags: z.array(z.string()),
   allTimer: z.boolean(),
@@ -74,7 +75,9 @@ export const songSummarySchema = z.object({
 
 export const apiSongSchema = songSummarySchema.extend({
   yearlyPlays: z.record(z.string(), z.number()),
-  longestGaps: z.unknown(),
+  longestGaps: z
+    .array(z.object({ shows: z.number().int(), date: isoDate, previousDate: isoDate }))
+    .describe("Longest gaps between performances, longest first"),
   averageGapShows: z.number().nullable(),
   medianGapShows: z.number().nullable(),
 });
