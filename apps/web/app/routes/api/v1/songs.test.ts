@@ -15,6 +15,7 @@ vi.mock("~/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 const authorFindBySlug = vi.fn();
 const songFindBySlug = vi.fn();
 const buildSongPerformances = vi.fn();
+const musicianFindBySlug = vi.fn().mockResolvedValue(null);
 const getOrSet = vi.fn((_key: string, fetcher: () => Promise<unknown>) => fetcher());
 vi.mock("~/server/services", () => ({
   services: {
@@ -22,7 +23,7 @@ vi.mock("~/server/services", () => ({
     songs: { findBySlug: songFindBySlug },
     songPageComposer: { buildSongPerformances },
     cache: { getOrSet },
-    musicians: { findBySlug: vi.fn().mockResolvedValue(null) },
+    musicians: { findBySlug: musicianFindBySlug },
   },
 }));
 
@@ -96,6 +97,28 @@ describe("GET /api/v1/songs", () => {
   test("an unknown time range is a 400", async () => {
     const { status } = await get(listLoader, "/songs?year=1066");
     expect(status).toBe(400);
+  });
+
+  test("more than one of timeRange, year and era is a 400, not a silently ignored filter", async () => {
+    const { status, body } = await get(listLoader, "/songs?timeRange=1999&year=2005");
+    expect(status).toBe(400);
+    expect(body.error.message).toMatch(/one of timeRange, year or era/);
+    expect(fetchFilteredSongs).not.toHaveBeenCalled();
+  });
+
+  test("an unknown musician is a 400, like an unknown author", async () => {
+    musicianFindBySlug.mockResolvedValue(null);
+    const { status } = await get(listLoader, "/songs?musician=nobody");
+    expect(status).toBe(400);
+    expect(fetchFilteredSongs).not.toHaveBeenCalled();
+  });
+
+  test("a known musician is passed through by slug", async () => {
+    musicianFindBySlug.mockResolvedValue({ id: "m1", slug: "allen-aucoin" });
+    fetchFilteredSongs.mockResolvedValue([]);
+    await get(listLoader, "/songs?musician=allen-aucoin");
+    const url = fetchFilteredSongs.mock.calls[0][0] as URL;
+    expect(url.searchParams.get("musician")).toBe("allen-aucoin");
   });
 
   test("never includes lyrics", async () => {
