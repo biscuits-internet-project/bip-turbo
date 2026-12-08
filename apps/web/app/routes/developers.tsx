@@ -1,5 +1,4 @@
 import { Code2 } from "lucide-react";
-import { useEffect } from "react";
 import type { MetaFunction } from "react-router";
 import { Link } from "react-router-dom";
 import { ContactDialog } from "~/components/contact/contact-dialog";
@@ -18,8 +17,6 @@ export const meta: MetaFunction = () => [
 const API_BASE = "https://discobiscuits.net/api/v1";
 const SPEC_URL = "/api/v1/openapi.json";
 const ATTRIBUTION = "Setlist data from the Biscuits Internet Project (discobiscuits.net)";
-// Major version pinned so a breaking Scalar release can't change the page under us.
-const SCALAR_SCRIPT = "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1";
 // The search budget is fixed; see RATE_LIMITS.search in server/rate-limit.ts.
 const SEARCH_LIMIT = 30;
 
@@ -37,34 +34,6 @@ const { data } = await response.json();`;
 const POLL_EXAMPLE = `curl "${API_BASE}/shows?updated_since=2026-12-01T00:00:00Z" \\
   -H "Authorization: Bearer $DISCOBISCUITS_API_KEY"`;
 
-type ScalarGlobal = { createApiReference: (selector: string, config: Record<string, unknown>) => unknown };
-
-/** Loads Scalar from its CDN and mounts it on #api-reference. Client-only. */
-function ApiReference() {
-  useEffect(() => {
-    const mount = () => {
-      const scalar = (window as unknown as { Scalar?: ScalarGlobal }).Scalar;
-      scalar?.createApiReference("#api-reference", {
-        url: SPEC_URL,
-        hideDarkModeToggle: true,
-        forceDarkModeState: document.documentElement.classList.contains("dark") ? "dark" : "light",
-        hideClientButton: true,
-      });
-    };
-    if ((window as unknown as { Scalar?: ScalarGlobal }).Scalar) {
-      mount();
-      return;
-    }
-    const script = document.createElement("script");
-    script.src = SCALAR_SCRIPT;
-    script.async = true;
-    script.onload = mount;
-    document.body.appendChild(script);
-  }, []);
-
-  return <div id="api-reference" data-spec-url={SPEC_URL} />;
-}
-
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <Card variant="panel" className="mb-8">
@@ -81,7 +50,7 @@ const linkClass = "text-brand-secondary hover:underline";
 
 export default function Developers() {
   return (
-    <div className="container mx-auto px-4 py-10 max-w-7xl">
+    <div className="container mx-auto px-4 py-10 max-w-4xl">
       <div className="text-center mb-12">
         <div className="inline-flex items-center justify-center p-3 mb-5 rounded-full bg-brand-secondary/20">
           <Code2 className="h-8 w-8 text-brand-secondary" />
@@ -203,14 +172,14 @@ export default function Developers() {
 
       <Section title="Reference" description="Every endpoint, parameter and field">
         <p>
-          Also available as an OpenAPI document at{" "}
+          The full reference is an OpenAPI document at{" "}
           <a href={SPEC_URL} className={linkClass}>
             {SPEC_URL}
-          </a>{" "}
-          for generating a client.
+          </a>
+          . Import it into Postman, Insomnia or any OpenAPI viewer to browse the endpoints and try requests, or use it
+          to generate a client in your language.
         </p>
       </Section>
-      <ApiReference />
     </div>
   );
 }

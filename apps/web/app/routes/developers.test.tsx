@@ -21,10 +21,12 @@ describe("/developers", () => {
     expect(links).toContain("/profile");
   });
 
-  test("mounts the API reference from the OpenAPI spec", async () => {
+  test("links to the OpenAPI document instead of embedding a third-party reference", async () => {
     const { container } = await setupWithRouter(<Developers />);
-    const reference = container.querySelector("#api-reference");
-    expect(reference?.getAttribute("data-spec-url")).toBe("/api/v1/openapi.json");
+    const links = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+    expect(links).toContain("/api/v1/openapi.json");
+    expect(container.querySelector("#api-reference")).toBeNull();
+    expect(container.querySelector("script")).toBeNull();
   });
 
   test("quotes the default rate limit", async () => {
