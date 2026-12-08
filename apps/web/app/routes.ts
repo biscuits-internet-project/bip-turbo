@@ -164,6 +164,9 @@ export default [
     route("admin/instruments", "routes/api/admin/instruments.tsx"),
     route("admin/musicians", "routes/api/admin/musicians.tsx"),
     route("admin/venues", "routes/api/admin/venues.tsx"),
+    // Public read-only API: API key required, documented at /developers.
+    route("v1/shows", "routes/api/v1/shows.tsx"),
+    route("v1/shows/:slug", "routes/api/v1/shows.$slug.tsx"),
   ]),
 
   // Admin routes

@@ -7,6 +7,12 @@ import { consumeRateLimit, type RateLimitStatus, rateLimitHeaders } from "~/serv
 
 export const DEVELOPERS_URL = "https://discobiscuits.net/developers";
 
+/**
+ * Redis TTL for cached v1 responses. Edits to shows, songs and venues wipe them
+ * sooner; ratings don't, so this bounds how stale a rating can be.
+ */
+export const API_V1_CACHE_TTL_SECONDS = 600;
+
 export type ApiV1Result<T> = { data: T; nextCursor?: string | null } | { notFound: string } | { invalid: string };
 
 type ApiV1Args<P> = { params: P; routeParams: Params; request: Request };

@@ -226,6 +226,16 @@ export const CacheKeys = {
      */
     songPlayDates: () => "stats:song-play-dates:v1",
   },
+
+  /**
+   * Public API (/api/v1) responses, keyed by endpoint + validated params (never by
+   * caller), so many pollers asking the same thing share one computation. Show,
+   * song and venue invalidations wipe the whole prefix.
+   */
+  apiV1: {
+    response: (endpoint: string, params: CacheFilters) => `api-v1:${endpoint}:${hashFilters(params)}:v1`,
+    all: () => "api-v1:*",
+  },
 } as const;
 
 /**
