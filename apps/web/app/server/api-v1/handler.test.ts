@@ -96,11 +96,19 @@ describe("apiV1Loader", () => {
     expect(consumeRateLimit).not.toHaveBeenCalled();
   });
 
-  test("passes a 429 through untouched", async () => {
+  test("a 429 uses the documented error body and keeps the rate-limit headers", async () => {
     authenticateApiCaller.mockResolvedValue(apiKeyCaller);
-    consumeRateLimit.mockRejectedValue(new Response("{}", { status: 429 }));
+    consumeRateLimit.mockRejectedValue(
+      new Response(JSON.stringify({ error: "Too many requests. Try again shortly." }), {
+        status: 429,
+        headers: { "Retry-After": "12", "RateLimit-Limit": "300", "RateLimit-Remaining": "0", "RateLimit-Reset": "12" },
+      }),
+    );
     const response = await call(okLoader, URL_BASE, AUTH);
     expect(response.status).toBe(429);
+    expect((await response.json()).error.code).toBe("rate_limited");
+    expect(response.headers.get("Retry-After")).toBe("12");
+    expect(response.headers.get("RateLimit-Remaining")).toBe("0");
   });
 
   test("rejects an unknown parameter", async () => {

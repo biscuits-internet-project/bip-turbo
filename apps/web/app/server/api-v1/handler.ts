@@ -48,6 +48,18 @@ export function apiV1Loader<P, T>(
         const raised = bucket === "v1" ? raisedLimit(caller, "v1") : undefined;
         budget = await consumeRateLimit(request, bucket, apiCallerIdentity(caller), raised);
       } catch (thrown) {
+        if (thrown instanceof Response && thrown.status === 429) {
+          const limitHeaders: Record<string, string> = {};
+          for (const name of ["Retry-After", "RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset"]) {
+            const value = thrown.headers.get(name);
+            if (value !== null) limitHeaders[name] = value;
+          }
+          const retryAfter = limitHeaders["Retry-After"];
+          const message = retryAfter
+            ? `Rate limit reached. Try again in ${retryAfter} seconds.`
+            : "Rate limit reached. Try again shortly.";
+          return errorResponse(429, "rate_limited", message, limitHeaders);
+        }
         if (thrown instanceof Response) return thrown;
         throw thrown;
       }
