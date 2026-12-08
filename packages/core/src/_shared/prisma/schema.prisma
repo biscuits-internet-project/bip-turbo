@@ -235,6 +235,8 @@ model Show {
   dayOrder                  Int?                   @map("day_order")
   duration                  Int?
   durationCheckedAt         DateTime?              @map("duration_checked_at") @db.Timestamp(6)
+  /// Last change to the show's facts or setlist, set by triggers; ratings don't move it. Backs the public API's updated_since.
+  contentUpdatedAt          DateTime               @default(now()) @map("content_updated_at") @db.Timestamp(6)
   attendances               Attendance[]
   favorites                 Favorite[]
   reviews                   Review[]
@@ -253,6 +255,7 @@ model Show {
 
   @@index([likesCount])
   @@index([date])
+  @@index([contentUpdatedAt])
   @@map("shows")
 }
 

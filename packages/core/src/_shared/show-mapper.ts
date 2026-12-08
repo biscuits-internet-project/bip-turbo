@@ -26,6 +26,7 @@ export function mapDbShowToDomainEntity(dbShow: DbShow): Show {
     notes: dbShow.notes,
     createdAt: new Date(dbShow.createdAt),
     updatedAt: new Date(dbShow.updatedAt),
+    contentUpdatedAt: dbShow.contentUpdatedAt ? new Date(dbShow.contentUpdatedAt) : undefined,
     likesCount: dbShow.likesCount,
     relistenUrl: dbShow.relistenUrl,
     averageRating: dbShow.averageRating,
