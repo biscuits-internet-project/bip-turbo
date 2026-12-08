@@ -1,4 +1,4 @@
-import { Heart, Mail, Sparkles } from "lucide-react";
+import { Code2, Heart, Mail, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ContactDialog } from "~/components/contact/contact-dialog";
 import { useFeatureFlags } from "~/hooks/use-feature-flags";
@@ -57,6 +57,13 @@ export function Footer() {
             className="text-content-text-secondary hover:text-content-text-primary transition-colors duration-200"
           >
             Privacy
+          </Link>
+          <Link
+            to="/developers"
+            className="text-content-text-secondary hover:text-content-text-primary transition-colors duration-200 flex items-center gap-1.5"
+          >
+            <Code2 className="h-4 w-4" />
+            Developers
           </Link>
           <Link
             to="/mcp-info"

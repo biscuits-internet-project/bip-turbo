@@ -1,10 +1,9 @@
-import { Check, Code2, Copy, ExternalLink, Sparkles, Terminal, Zap } from "lucide-react";
-import { useState } from "react";
+import { Code2, ExternalLink, Sparkles, Terminal, Zap } from "lucide-react";
 import type { MetaFunction } from "react-router";
 import { Link } from "react-router";
 import { ContactDialog } from "~/components/contact/contact-dialog";
-import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { CodeBlock, CopyButton } from "~/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { RATE_LIMIT_DEFAULTS } from "~/lib/rate-limit-defaults";
 
@@ -38,33 +37,6 @@ const OTHER_CLIENTS = [
   },
 ];
 
-function CopyButton({ text, className }: { text: string; className?: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <Button variant="ghost" size="sm" onClick={handleCopy} className={className}>
-      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-    </Button>
-  );
-}
-
-function CodeBlock({ code, language = "json" }: { code: string; language?: string }) {
-  return (
-    <div className="relative group">
-      <pre className="bg-black/50 rounded-lg p-4 overflow-x-auto text-sm">
-        <code className={`language-${language} text-content-text-secondary`}>{code}</code>
-      </pre>
-      <CopyButton text={code} className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" />
-    </div>
-  );
-}
-
 export default function McpInfo() {
   return (
     <div className="container mx-auto px-4 py-10 max-w-4xl">
@@ -89,6 +61,13 @@ export default function McpInfo() {
           >
             Model Context Protocol
           </a>
+          .
+        </p>
+        <p className="text-content-text-secondary mt-4">
+          Building an app or service instead? Use the{" "}
+          <Link to="/developers" className="text-brand-secondary hover:underline">
+            REST API
+          </Link>
           .
         </p>
       </div>

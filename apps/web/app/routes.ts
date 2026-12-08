@@ -16,6 +16,7 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("community", "routes/community.tsx"),
   route("mcp-info", "routes/mcp-info.tsx"),
+  route("developers", "routes/developers.tsx"),
 
   // Venues routes with layout
   layout("routes/venues/_layout.tsx", [

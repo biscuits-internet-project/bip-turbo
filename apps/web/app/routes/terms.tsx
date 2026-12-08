@@ -121,7 +121,29 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">7. Privacy and Data Use</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">7. API Use</h2>
+              <p className="text-content-text-secondary mb-3">
+                The BIP offers a read-only API, described on our Developers page. Access requires a personal API key
+                from your account. If you use the API, you agree to:
+              </p>
+              <ul className="list-disc list-inside text-content-text-secondary space-y-1 ml-4">
+                <li>
+                  Credit the data wherever you display it with "Setlist data from the Biscuits Internet Project
+                  (discobiscuits.net)", linked to discobiscuits.net
+                </li>
+                <li>Use it only for non-commercial purposes unless we have agreed otherwise in writing</li>
+                <li>Not resell the data or redistribute it as a dataset</li>
+                <li>Keep your API key private and not share it with others</li>
+                <li>Stay within the published rate limits and not try to get around them</li>
+                <li>Not attempt to access information about BIP users</li>
+              </ul>
+              <p className="text-content-text-secondary mt-3">
+                We may change, limit, or discontinue the API, and may revoke any API key, at any time.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">8. Privacy and Data Use</h2>
               <p className="text-content-text-secondary">
                 We use cookies, Google Analytics, and other tracking technologies to improve our service and understand
                 user behavior. We will never sell your personal data to third parties. For complete information about
@@ -130,7 +152,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">8. Content Moderation</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">9. Content Moderation</h2>
               <p className="text-content-text-secondary">
                 We reserve the right to review, edit, or remove any User Content that violates these Terms or is
                 otherwise objectionable. We are not obligated to monitor content but may do so at our discretion. Users
@@ -139,7 +161,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">9. Disclaimers and Warranties</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">10. Disclaimers and Warranties</h2>
               <p className="text-content-text-secondary mb-3">
                 The BIP IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND. WE DISCLAIM ALL
                 WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO:
@@ -153,7 +175,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">10. Limitation of Liability</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">11. Limitation of Liability</h2>
               <p className="text-content-text-secondary">
                 TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE BIP AND ITS OPERATORS SHALL NOT BE LIABLE FOR ANY INDIRECT,
                 INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF PROFITS,
@@ -163,7 +185,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">11. Indemnification</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">12. Indemnification</h2>
               <p className="text-content-text-secondary">
                 You agree to indemnify, defend, and hold harmless the BIP and its operators from any claims, damages,
                 losses, costs, or expenses arising from your use of our service, your User Content, or your violation of
@@ -172,7 +194,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">12. Governing Law and Disputes</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">13. Governing Law and Disputes</h2>
               <p className="text-content-text-secondary">
                 These Terms shall be governed by and construed in accordance with the laws of the Commonwealth of
                 Massachusetts, without regard to its conflict of law principles. Any disputes arising under these Terms
@@ -181,7 +203,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">13. Modifications to Terms</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">14. Modifications to Terms</h2>
               <p className="text-content-text-secondary">
                 We reserve the right to modify these Terms at any time. We will notify users of material changes by
                 posting the updated Terms on our website with a new "Last updated" date. Your continued use of the BIP
@@ -190,7 +212,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">14. Termination</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">15. Termination</h2>
               <p className="text-content-text-secondary">
                 We may terminate or suspend your account and access to the BIP at our sole discretion, without prior
                 notice, for conduct that violates these Terms or is otherwise harmful to the BIP or its users. You may
@@ -199,7 +221,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">15. Contact Information</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">16. Contact Information</h2>
               <p className="text-content-text-secondary">
                 If you have questions about these Terms of Service, please contact us through our contact form. We will
                 make reasonable efforts to respond to all inquiries.
@@ -207,7 +229,7 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold text-content-text-primary mb-3">16. Severability</h2>
+              <h2 className="text-xl font-semibold text-content-text-primary mb-3">17. Severability</h2>
               <p className="text-content-text-secondary">
                 If any provision of these Terms is found to be unenforceable or invalid, the remaining provisions will
                 remain in full force and effect. The unenforceable provision will be replaced with an enforceable
