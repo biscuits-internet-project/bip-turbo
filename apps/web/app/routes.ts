@@ -174,6 +174,7 @@ export default [
     route("v1/venues/:slug", "routes/api/v1/venues.$slug.tsx"),
     route("v1/search", "routes/api/v1/search.tsx"),
     route("v1/segues", "routes/api/v1/segues.tsx"),
+    route("v1/openapi.json", "routes/api/v1/openapi.json.tsx"),
   ]),
 
   // Admin routes
