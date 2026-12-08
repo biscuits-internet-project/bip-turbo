@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { decodeCursor, encodeCursor, parseParams, showListParams, songListParams } from "./params";
+import {
+  decodeCursor,
+  encodeCursor,
+  parseParams,
+  performanceListParams,
+  showListParams,
+  songListParams,
+} from "./params";
 
 const url = (query: string) => new URL(`https://discobiscuits.net/api/v1/shows${query}`);
 
@@ -20,6 +27,16 @@ describe("parseParams", () => {
   ])("a param named like a built-in object property (%s) is just an unknown param", (name) => {
     const result = parseParams(showListParams, url(`?${name}=1`));
     expect(result).toMatchObject({ ok: false, code: "unknown_parameter" });
+  });
+
+  // `played` filters the song catalog (songs never played). Performances are
+  // plays by definition, so the filter would do nothing there.
+  test("played filters songs but is unknown on performances", () => {
+    expect(parseParams(songListParams, url("?played=notPlayed")).ok).toBe(true);
+    expect(parseParams(performanceListParams, url("?played=notPlayed"))).toMatchObject({
+      ok: false,
+      code: "unknown_parameter",
+    });
   });
 
   test.each([

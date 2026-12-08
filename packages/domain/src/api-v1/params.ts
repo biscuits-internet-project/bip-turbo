@@ -89,8 +89,11 @@ const songFilterShape = {
 
 export const songListParams = z.strictObject(songFilterShape);
 
+// `played` picks songs by whether they were ever played; every performance was.
+const { played: _played, ...performanceFilterShape } = songFilterShape;
+
 export const performanceListParams = z.strictObject({
-  ...songFilterShape,
+  ...performanceFilterShape,
   sort: sort.default("date"),
   limit,
   cursor: cursor.optional(),
