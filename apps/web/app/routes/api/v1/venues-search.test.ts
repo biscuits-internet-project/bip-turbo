@@ -156,10 +156,25 @@ describe("GET /api/v1/segues", () => {
         venueName: "Venue",
       },
     ]);
-    const { body } = await get(seguesLoader, "/segues?sequence=Basis > Helicopters&venue=Fillmore");
-    expect(searchSegues).toHaveBeenCalledWith("Fillmore Basis > Helicopters", { limit: 50, log: false });
+    const { body } = await get(seguesLoader, "/segues?sequence=Basis > Helicopters");
+    expect(searchSegues).toHaveBeenCalledWith("Basis > Helicopters", { limit: 50, log: false });
     expect(search).not.toHaveBeenCalled();
     expect(body.data).toEqual([{ show: { slug: "2001-12-31", date: "2001-12-31" }, venueName: "Venue", set: null }]);
+  });
+
+  test("a venue slug filters the matches by that venue's id", async () => {
+    venuesFindBySlug.mockResolvedValue(fillmore);
+    searchSegues.mockResolvedValue([]);
+    await get(seguesLoader, "/segues?sequence=Basis > Helicopters&venue=the-fillmore");
+    expect(searchSegues).toHaveBeenCalledWith("Basis > Helicopters", { limit: 50, log: false, venueId: "v2" });
+  });
+
+  test("an unknown venue is a 400, not an unfiltered result", async () => {
+    venuesFindBySlug.mockResolvedValue(null);
+    const { status, body } = await get(seguesLoader, "/segues?sequence=Basis > Helicopters&venue=nowhere");
+    expect(status).toBe(400);
+    expect(body.error.message).toContain("nowhere");
+    expect(searchSegues).not.toHaveBeenCalled();
   });
 
   test("songs the catalog doesn't know are a 400, not show-search hits", async () => {

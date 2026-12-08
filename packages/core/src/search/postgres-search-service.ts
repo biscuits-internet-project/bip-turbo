@@ -715,9 +715,10 @@ export class PostgresSearchService {
    * than two known songs (where `search` would fall back to a show search).
    * Never written to search history.
    */
-  async searchSegues(query: string, options: SearchOptions): Promise<SearchResult[] | null> {
+  async searchSegues(query: string, options: SearchOptions & { venueId?: string }): Promise<SearchResult[] | null> {
     assertSearchQuery(query);
-    return this.findSegueMatches(query, { ...options, limit: clampSearchLimit(options.limit) });
+    const { venueId, ...searchOptions } = options;
+    return this.findSegueMatches(query, { ...searchOptions, limit: clampSearchLimit(options.limit) }, venueId);
   }
 
   private async searchWithSegues(query: string, options: SearchOptions): Promise<SearchResult[]> {
@@ -728,7 +729,11 @@ export class PostgresSearchService {
     return this.convertShowResultsToSearchResults(showResults);
   }
 
-  private async findSegueMatches(query: string, options: SearchOptions): Promise<SearchResult[] | null> {
+  private async findSegueMatches(
+    query: string,
+    options: SearchOptions,
+    venueId?: string,
+  ): Promise<SearchResult[] | null> {
     this.logger.info(`Performing segue search for: "${query}"`);
 
     // Parse the query to extract venue and segue sequence
@@ -742,14 +747,16 @@ export class PostgresSearchService {
       return [];
     }
 
-    // Apply venue filter if present
+    // Apply venue filter if present: an explicit venue id (the public API) wins
+    // over venues the parser picked out of the query text (the site's search box).
+    const venueIds = venueId ? [venueId] : parsed.venues;
     let filteredRuns = matchingRuns;
-    if (parsed.venues.length > 0) {
+    if (venueIds.length > 0) {
       const showIds = matchingRuns.map((r) => r.showId);
       const showsAtVenues = await this.db.show.findMany({
         where: {
           id: { in: showIds },
-          venueId: { in: parsed.venues },
+          venueId: { in: venueIds },
         },
         select: { id: true },
       });
@@ -777,7 +784,7 @@ export class PostgresSearchService {
         v.country as venue_country,
         CASE
           -- If venue was explicitly filtered, give higher score
-          WHEN ${parsed.venues.length > 0} THEN 100
+          WHEN ${venueIds.length > 0} THEN 100
           -- Otherwise calculate score based on venue/location match against ALL non-segue words
           ELSE 
             70 + -- Base score for segue match

@@ -94,7 +94,9 @@ export const API_V1_ENDPOINTS: Endpoint[] = [
   {
     path: "/segues",
     summary: "Find shows where songs segued in order",
-    description: "For example sequence=Basis > Helicopters. Counts against the search budget (30 requests a minute).",
+    description:
+      "For example sequence=Basis > Helicopters. venue takes a venue slug. " +
+      "Counts against the search budget (30 requests a minute).",
     params: segueParams,
     response: listEnvelope(segueMatchSchema),
   },

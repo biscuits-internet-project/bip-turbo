@@ -110,3 +110,31 @@ describe("PostgresSearchService.searchSegues", () => {
     expect(db.$queryRaw.mock.calls.length + db.$queryRawUnsafe.mock.calls.length).toBeGreaterThan(0);
   });
 });
+
+describe("PostgresSearchService.searchSegues venue filter", () => {
+  test("a venueId keeps only runs at that venue, regardless of the query text", async () => {
+    const db = {
+      $queryRawUnsafe: vi.fn().mockResolvedValue([]),
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      show: { findMany: vi.fn().mockResolvedValue([{ id: "show-at-venue" }]) },
+    };
+    const service = new PostgresSearchService(db as never, logger);
+    Object.assign(service, {
+      segueQueryParser: {
+        parse: vi.fn().mockResolvedValue({ segueSequence: ["a", "b"], venues: [] }),
+        findMatchingSegueRuns: vi.fn().mockResolvedValue([
+          { showId: "show-at-venue", segueRunId: "run-1" },
+          { showId: "show-elsewhere", segueRunId: "run-2" },
+        ]),
+      },
+    });
+
+    await service.searchSegues("Basis > Helicopters", { limit: 10, venueId: "venue-1" });
+
+    expect(db.show.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: expect.objectContaining({ venueId: { in: ["venue-1"] } }) }),
+    );
+    const sqlArgs = db.$queryRaw.mock.calls[0].slice(1);
+    expect(sqlArgs).toContainEqual(["run-1"]);
+  });
+});

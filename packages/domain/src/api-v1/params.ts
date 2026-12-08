@@ -115,8 +115,9 @@ export const searchQueryParams = z.strictObject({
 });
 
 export const segueParams = z.strictObject({
-  sequence: z.string().trim().min(3).max(300),
-  venue: z.string().trim().min(1).max(200).optional(),
+  // 200 is the search service's query cap.
+  sequence: z.string().trim().min(3).max(200),
+  venue: slug.optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
 
