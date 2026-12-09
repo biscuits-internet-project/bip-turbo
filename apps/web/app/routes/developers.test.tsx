@@ -29,6 +29,13 @@ describe("/developers", () => {
     expect(container.querySelector("script")).toBeNull();
   });
 
+  test("commercial use needs our OK in writing, matching the terms", async () => {
+    await setupWithRouter(<Developers />);
+    expect(screen.getByText(/get our OK in writing/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ask us" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toContain("/terms");
+  });
+
   test("quotes the default rate limit and the filtered-listing limit", async () => {
     await setupWithRouter(<Developers />);
     expect(screen.getAllByText(/300 requests a minute/).length).toBeGreaterThan(0);
