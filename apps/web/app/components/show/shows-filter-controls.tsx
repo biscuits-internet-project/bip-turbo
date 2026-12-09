@@ -6,7 +6,7 @@ import { ToggleFilterGroup } from "~/components/ui/filters/toggle-filter-group";
 import { Input } from "~/components/ui/input";
 import { filterSearchInputClass } from "~/lib/form-styles";
 import type { ShowStatsFilterState } from "~/lib/show-stats-filters";
-import { TIME_RANGE_GROUPS } from "~/lib/song-filters";
+import { timeRangeGroups } from "~/lib/song-filters";
 import { isAnyTriStateActive } from "~/lib/tri-state-filter";
 
 /** Boolean chips that narrow the row set. */
@@ -101,7 +101,7 @@ export function ShowsFilterControls({
           value={filters.timeRange}
           onValueChange={(value) => onChange({ timeRange: value })}
           options={[{ value: "all", label: "All Time" }]}
-          groups={TIME_RANGE_GROUPS}
+          groups={timeRangeGroups()}
           width="w-[160px]"
         />
         <ShowFiltersNav basePath={basePath} currentURLParameters={currentURLParameters} variant="inline" />

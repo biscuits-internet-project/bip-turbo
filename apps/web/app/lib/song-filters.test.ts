@@ -2,24 +2,24 @@ import { describe, expect, test } from "vitest";
 import {
   getTimeRangeParam,
   songFilter,
-  TIME_RANGE_GROUPS,
   TOGGLE_FILTER_DEFINITIONS,
   TOGGLE_FILTER_GROUPS,
+  timeRangeGroups,
 } from "./song-filters";
 
-describe("TIME_RANGE_GROUPS", () => {
+describe("timeRangeGroups", () => {
   // The groups should be ordered: Recent, Eras, Years — matching the
   // visual layout in the Time Range dropdown.
   test("has three groups: Recent, Eras, Years", () => {
-    expect(TIME_RANGE_GROUPS).toHaveLength(3);
-    expect(TIME_RANGE_GROUPS[0].label).toBe("Recent");
-    expect(TIME_RANGE_GROUPS[1].label).toBe("Eras");
-    expect(TIME_RANGE_GROUPS[2].label).toBe("Years");
+    expect(timeRangeGroups()).toHaveLength(3);
+    expect(timeRangeGroups()[0].label).toBe("Recent");
+    expect(timeRangeGroups()[1].label).toBe("Eras");
+    expect(timeRangeGroups()[2].label).toBe("Years");
   });
 
   // Recent group provides quick-access presets for commonly browsed time ranges.
   test("Recent group contains Last 10 Shows and This Year", () => {
-    const recent = TIME_RANGE_GROUPS[0];
+    const recent = timeRangeGroups()[0];
     expect(recent.options).toHaveLength(2);
     expect(recent.options[0]).toEqual({ value: "last10shows", label: "Last 10 Shows" });
     expect(recent.options[1]).toEqual({ value: "thisYear", label: "This Year" });
@@ -27,7 +27,7 @@ describe("TIME_RANGE_GROUPS", () => {
 
   // Eras group contains all band personnel eras.
   test("Eras group contains all 4 eras", () => {
-    const eras = TIME_RANGE_GROUPS[1];
+    const eras = timeRangeGroups()[1];
     expect(eras.options).toHaveLength(4);
     const eraValues = eras.options.map((o) => o.value);
     expect(eraValues).toContain("marlon");
@@ -38,11 +38,20 @@ describe("TIME_RANGE_GROUPS", () => {
 
   // Years group should span from 1995 to the current year, newest first.
   test("Years group contains years from current year down to 1995", () => {
-    const years = TIME_RANGE_GROUPS[2];
+    const years = timeRangeGroups()[2];
     const currentYear = new Date().getFullYear();
     expect(years.options[0].value).toBe(String(currentYear));
     expect(years.options[years.options.length - 1].value).toBe("1995");
     expect(years.options).toHaveLength(currentYear - 1995 + 1);
+  });
+});
+
+describe("timeRangeGroups after New Year", () => {
+  // The dropdown is built at render, so a server still running on New Year's Day
+  // offers the new year instead of waiting for a restart.
+  test("the Years group starts at the year of `now`", () => {
+    const years = timeRangeGroups(new Date(2027, 0, 1, 12))[2];
+    expect(years.options[0]).toEqual({ value: "2027", label: "2027" });
   });
 });
 

@@ -8,7 +8,7 @@ import { GroupedToggleFilters } from "~/components/ui/filters/grouped-toggle-fil
 import { ToggleFilterGroup } from "~/components/ui/filters/toggle-filter-group";
 import { Input } from "~/components/ui/input";
 import { filterLabelClass, filterSearchInputClass } from "~/lib/form-styles";
-import { STANDALONE_TOGGLE_KEY, TIME_RANGE_GROUPS, TOGGLE_FILTER_DEFINITIONS } from "~/lib/song-filters";
+import { STANDALONE_TOGGLE_KEY, TOGGLE_FILTER_DEFINITIONS, timeRangeGroups } from "~/lib/song-filters";
 
 const ALL_TOGGLE_FILTERS = TOGGLE_FILTER_DEFINITIONS as unknown as Array<{ key: string; label: string }>;
 
@@ -140,7 +140,7 @@ export function PerformanceFilterControls({
             value={selectedTimeRange}
             onValueChange={(value) => updateFilter({ timeRange: value })}
             options={[{ value: "all", label: "All Time" }]}
-            groups={TIME_RANGE_GROUPS}
+            groups={timeRangeGroups()}
             width="w-[200px]"
           />
         )}

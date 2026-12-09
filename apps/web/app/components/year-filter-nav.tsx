@@ -1,7 +1,5 @@
 import { FilterNav } from "~/components/filter-nav";
-import { YEAR_OPTIONS } from "~/lib/song-filters";
-
-const years = [...YEAR_OPTIONS].reverse().map((o) => o.value);
+import { yearOptions } from "~/lib/song-filters";
 
 interface YearFilterNavProps {
   currentYear?: number | null;
@@ -30,6 +28,10 @@ export function YearFilterNav({
   counts,
   allCount,
 }: YearFilterNavProps) {
+  // Oldest first, worked out at render so a long-running server picks up a new year.
+  const years = yearOptions()
+    .reverse()
+    .map((o) => o.value);
   const filterCounts: Record<string, number> | undefined = counts
     ? Object.fromEntries(years.map((y) => [String(y), counts[Number(y)] ?? 0]))
     : undefined;
