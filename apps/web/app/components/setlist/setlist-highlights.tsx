@@ -2,6 +2,8 @@ import type { Setlist, TrackLight } from "@bip/domain";
 import { Link } from "react-router-dom";
 import { TrackIcon } from "~/components/track/track-icon";
 import { cardVariants } from "~/components/ui/card";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
+import { cn } from "~/lib/utils";
 import { compareBySetThenPosition, countDistinctEncores, formatSetLabel } from "./set-label";
 
 interface SetlistHighlightsProps {
@@ -38,10 +40,7 @@ export function SetlistHighlights({ setlist }: SetlistHighlightsProps) {
                 <div className="flex-1 min-w-0">
                   <span className="flex items-center gap-1.5">
                     <TrackIcon track={track} iconClassName="h-3.5 w-3.5" />
-                    <Link
-                      to={`/songs/${track.song?.slug}`}
-                      className="text-brand-primary hover:text-brand-secondary hover:underline transition-colors"
-                    >
+                    <Link to={`/songs/${track.song?.slug}`} className={cn(CONTENT_LINK_CLASS, "transition-colors")}>
                       {track.song?.title}
                     </Link>
                   </span>

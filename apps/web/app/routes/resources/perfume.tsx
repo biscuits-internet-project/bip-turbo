@@ -2,6 +2,7 @@ import type React from "react";
 import { Link } from "react-router-dom";
 import { cardVariants } from "~/components/ui/card";
 import { publicLoader } from "~/lib/base-loaders";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 
 // Add a loader function
 export const loader = publicLoader<void>(async () => {});
@@ -28,7 +29,7 @@ const Perfume: React.FC = () => {
   );
 
   const ShowLink = ({ to, children }: { to: string; children: React.ReactNode }) => (
-    <Link to={to} className="text-brand-primary hover:text-brand-secondary hover:underline">
+    <Link to={to} className={CONTENT_LINK_CLASS}>
       {children}
     </Link>
   );

@@ -34,6 +34,9 @@ export class CacheInvalidationService {
     this.logger.info(`Invalidating show cache for slug: ${slug}`);
 
     // Redis first: a visitor who misses at the edge mid-purge must not re-cache the old setlist.
+    // The public API's caches are wiped by invalidateShowListings, which every
+    // show and setlist edit runs alongside this; a review runs this alone and
+    // doesn't touch anything the API serves.
     await this.cache.del(CacheKeys.show.data(slug));
     await this.cloudflareCache?.purgePaths([`/shows/${slug}`]);
   }
@@ -51,12 +54,15 @@ export class CacheInvalidationService {
 
   /** After a venue edit. Pass the old and new slug when a rename moves its page. */
   async invalidateVenue(...slugs: string[]): Promise<void> {
+    await this.cache.delPattern(CacheKeys.apiV1.all());
     await this.cloudflareCache?.purgePaths(["/venues", ...slugs.map((slug) => `/venues/${slug}`)]);
   }
 
   /** After a musician edit. Pass the old and new slug when a rename moves its page. */
   async invalidateMusician(...slugs: string[]): Promise<void> {
     await this.cache.delPattern(CacheKeys.musicians.allPages());
+    // The public API filters shows by musician slug.
+    await this.cache.delPattern(CacheKeys.apiV1.all());
     await this.cloudflareCache?.purgePaths(["/musicians", ...slugs.map((slug) => `/musicians/${slug}`)]);
   }
 
@@ -128,6 +134,8 @@ export class CacheInvalidationService {
       // mutation can change their stats and tables. (Author pages key off song
       // data, refreshed via invalidateSongCaches.)
       this.cache.delPattern(CacheKeys.musicians.allPages()),
+      // Public API responses list and embed shows.
+      this.cache.delPattern(CacheKeys.apiV1.all()),
       dedupedYears.length > 0 ? this.cloudflareCache?.purgeYearListings(dedupedYears) : Promise.resolve(),
       // Unconditional, unlike the year listings: the stats table renders from
       // the whole catalog, so any show mutation stales it regardless of which
@@ -161,6 +169,7 @@ export class CacheInvalidationService {
       // author's songs), so a song or authorship change can stale them.
       this.cache.delPattern(CacheKeys.musicians.allPages()),
       this.cache.delPattern(CacheKeys.authors.allPages()),
+      this.cache.delPattern(CacheKeys.apiV1.all()),
     ]);
     // After Redis, so a miss at the edge can't re-cache the old index.
     await this.cloudflareCache?.purgePaths(["/songs"]);

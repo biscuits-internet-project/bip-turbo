@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { cardVariants } from "~/components/ui/card";
 import { publicLoader } from "~/lib/base-loaders";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 
 // Add a loader function
 export const loader = publicLoader<void>(async () => {});
@@ -56,19 +57,13 @@ export default function Music() {
           <h3 className="text-xl font-semibold mb-3 mt-6 text-brand-secondary">Shows:</h3>
           <ul className="list-disc pl-6 mb-4">
             <li>
-              <Link
-                to="/shows/2025-07-11-the-strand-theater-providence-ri"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to="/shows/2025-07-11-the-strand-theater-providence-ri" className={CONTENT_LINK_CLASS}>
                 07/11/2025 - The Strand Theater, Providence, RI
               </Link>{" "}
               - Features an inverted "Helicopters"
             </li>
             <li>
-              <Link
-                to="/shows/2025-07-10-summer-stage-at-tree-house-charlton-ma"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to="/shows/2025-07-10-summer-stage-at-tree-house-charlton-ma" className={CONTENT_LINK_CLASS}>
                 07/10/2025 - Summer Stage at Tree House, South Deerfield, MA
               </Link>{" "}
               - Features an inverted "Astronaut"
@@ -102,19 +97,13 @@ export default function Music() {
           <h3 className="text-xl font-semibold mb-3 mt-6 text-brand-secondary">Shows:</h3>
           <ul className="list-disc pl-6 mb-4">
             <li>
-              <Link
-                to="/shows/2025-08-22-ardmore-music-hall-ardmore-pa"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to="/shows/2025-08-22-ardmore-music-hall-ardmore-pa" className={CONTENT_LINK_CLASS}>
                 08/22/2025 - Ardmore Music Hall, Ardmore, PA
               </Link>{" "}
               - Features a dyslexic "Basis for a Day"
             </li>
             <li>
-              <Link
-                to="/shows/2009-07-18-indian-lookout-country-club-mariaville-ny"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to="/shows/2009-07-18-indian-lookout-country-club-mariaville-ny" className={CONTENT_LINK_CLASS}>
                 07/18/2009 - Camp Bisco 8, Mariaville, NY
               </Link>{" "}
               - Features a dyslexic "Save the Robots"
@@ -139,11 +128,11 @@ export default function Music() {
             synthesizers taking a more prominent role.
           </p>
           <p className="text-content-text-secondary mb-4">
-            <Link to="/shows/year/2003" className="text-brand-primary hover:text-brand-secondary hover:underline">
+            <Link to="/shows/year/2003" className={CONTENT_LINK_CLASS}>
               2003
             </Link>{" "}
             and{" "}
-            <Link to="/shows/year/2004" className="text-brand-primary hover:text-brand-secondary hover:underline">
+            <Link to="/shows/year/2004" className={CONTENT_LINK_CLASS}>
               2004
             </Link>{" "}
             were particularly notable years for these techno experiments, with songs like "I-Man" and "7-11" receiving

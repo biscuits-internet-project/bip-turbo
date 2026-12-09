@@ -7,11 +7,13 @@ vi.mock("~/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 
 const {
   clientIp,
+  consumeRateLimit,
   enforceRateLimit,
   enforceSiteWideRateLimit,
   hasTooManyFailedSignIns,
   isFilteredListingRequest,
   rateLimitAddress,
+  rateLimitHeaders,
   rateLimitIdentity,
   RATE_LIMITS,
   recordFailedSignIn,
@@ -194,5 +196,50 @@ describe("failed sign-ins", () => {
   test("don't block anyone when Redis is unavailable", async () => {
     redisGet.mockRejectedValue(new Error("ECONNREFUSED"));
     expect(await hasTooManyFailedSignIns(request())).toBe(false);
+  });
+});
+
+describe("consumeRateLimit", () => {
+  const identity = "user:abc";
+
+  test("reports the budget left in the window", async () => {
+    incrWithExpiry.mockResolvedValue(1);
+    const status = await consumeRateLimit(request(), "v1", identity);
+    expect(status).toMatchObject({ limit: 300, remaining: 299 });
+    expect(status.resetSeconds).toBeGreaterThan(0);
+    expect(status.resetSeconds).toBeLessThanOrEqual(60);
+  });
+
+  test("reports zero left on the last allowed request", async () => {
+    incrWithExpiry.mockResolvedValue(300);
+    expect(await consumeRateLimit(request(), "v1", identity)).toMatchObject({ remaining: 0 });
+  });
+
+  test("rejects past the limit with the budget headers as well as Retry-After", async () => {
+    incrWithExpiry.mockResolvedValue(301);
+    const response = await thrownBy(consumeRateLimit(request(), "v1", identity));
+    expect(response?.status).toBe(429);
+    expect(response?.headers.get("RateLimit-Limit")).toBe("300");
+    expect(response?.headers.get("RateLimit-Remaining")).toBe("0");
+    expect(response?.headers.get("RateLimit-Reset")).toBeTruthy();
+    expect(response?.headers.get("Retry-After")).toBeTruthy();
+  });
+
+  test("uses a raised limit", async () => {
+    incrWithExpiry.mockResolvedValue(1);
+    expect(await consumeRateLimit(request(), "v1", identity, 1000)).toMatchObject({ limit: 1000, remaining: 999 });
+  });
+
+  test("lets the request through with a full budget when Redis is unavailable", async () => {
+    incrWithExpiry.mockRejectedValue(new Error("down"));
+    expect(await consumeRateLimit(request(), "v1", identity)).toMatchObject({ limit: 300, remaining: 300 });
+  });
+
+  test("rateLimitHeaders renders the three headers", () => {
+    expect(rateLimitHeaders({ limit: 300, remaining: 12, resetSeconds: 40 })).toEqual({
+      "RateLimit-Limit": "300",
+      "RateLimit-Remaining": "12",
+      "RateLimit-Reset": "40",
+    });
   });
 });

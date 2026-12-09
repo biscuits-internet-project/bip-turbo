@@ -17,8 +17,9 @@ export const CacheKeys = {
     /** Complete show + setlist data for show page. :v16 bump: `setlist.show`
      *  no longer carries the raw query relations (tracks, showMusicians,
      *  venue) or searchText — those duplicated sets[].tracks / lineup / venue
-     *  and made up ~60% of the payload. */
-    data: (slug: string) => `show:${slug}:data:v16`,
+     *  and made up ~60% of the payload. :v17 bump: `setlist.show` gained
+     *  contentUpdatedAt. */
+    data: (slug: string) => `show:${slug}:data:v17`,
 
     // Note: Reviews are loaded fresh from DB, not cached
 
@@ -38,8 +39,8 @@ export const CacheKeys = {
     list: (filters: CacheFilters) => {
       const filterHash = hashFilters(filters);
       // :v16 bump: `setlist.show` no longer carries the raw query relations
-      // (tracks, showMusicians, venue) or searchText.
-      return `shows:list:${filterHash}:v16`;
+      // (tracks, showMusicians, venue) or searchText. :v17 bump: gained contentUpdatedAt.
+      return `shows:list:${filterHash}:v17`;
     },
 
     /** All show listing caches (for pattern deletion) */
@@ -157,9 +158,9 @@ export const CacheKeys = {
      * have 400+ attended shows and the un-paginated payload is large enough
      * to be slow to deserialize/transport even from Redis. :v16 bump:
      * `setlist.show` no longer carries the raw query relations (tracks,
-     * showMusicians, venue) or searchText.
+     * showMusicians, venue) or searchText. :v17 bump: gained contentUpdatedAt.
      */
-    attendedSetlists: (userId: string, page: number) => `user:${userId}:attended-setlists:p${page}:v16`,
+    attendedSetlists: (userId: string, page: number) => `user:${userId}:attended-setlists:p${page}:v17`,
     /** All pages of a single user's attended-setlists caches (for per-user invalidation). */
     allAttendedSetlistsForUser: (userId: string) => `user:${userId}:attended-setlists:*`,
     /** All per-user attended-setlists caches (for pattern deletion on broad show mutations). */
@@ -185,8 +186,9 @@ export const CacheKeys = {
   rockOperas: {
     /** Resource-page list payload: setlists + external sources for one rock
      *  opera. :v14 bump: `setlist.show` no longer carries the raw query
-     *  relations (tracks, showMusicians, venue) or searchText. */
-    performances: (slug: string) => `rock-operas:performances:${slug}:v14`,
+     *  relations (tracks, showMusicians, venue) or searchText. :v15 bump:
+     *  gained contentUpdatedAt. */
+    performances: (slug: string) => `rock-operas:performances:${slug}:v15`,
     /** Pattern for invalidating every performances cache (broad mutations). */
     allPerformances: () => "rock-operas:performances:*",
   },
@@ -197,8 +199,8 @@ export const CacheKeys = {
   home: {
     /** Recent setlists for home page (limit + sort direction). :v16 bump:
      *  `setlist.show` no longer carries the raw query relations (tracks,
-     *  showMusicians, venue) or searchText. */
-    recentSetlists: (limit: number) => `home:recent-setlists:${limit}:v16`,
+     *  showMusicians, venue) or searchText. :v17 bump: gained contentUpdatedAt. */
+    recentSetlists: (limit: number) => `home:recent-setlists:${limit}:v17`,
   },
 
   /**
@@ -225,6 +227,16 @@ export const CacheKeys = {
      * counts client-side instead of paying a per-show server query.
      */
     songPlayDates: () => "stats:song-play-dates:v1",
+  },
+
+  /**
+   * Public API (/api/v1) responses, keyed by endpoint + validated params (never by
+   * caller), so many pollers asking the same thing share one computation. Show,
+   * song and venue invalidations wipe the whole prefix.
+   */
+  apiV1: {
+    response: (endpoint: string, params: CacheFilters) => `api-v1:${endpoint}:${hashFilters(params)}:v1`,
+    all: () => "api-v1:*",
   },
 } as const;
 

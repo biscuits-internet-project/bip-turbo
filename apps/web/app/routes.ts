@@ -16,6 +16,7 @@ export default [
   route("privacy", "routes/privacy.tsx"),
   route("community", "routes/community.tsx"),
   route("mcp-info", "routes/mcp-info.tsx"),
+  route("developers", "routes/developers.tsx"),
 
   // Venues routes with layout
   layout("routes/venues/_layout.tsx", [
@@ -164,6 +165,17 @@ export default [
     route("admin/instruments", "routes/api/admin/instruments.tsx"),
     route("admin/musicians", "routes/api/admin/musicians.tsx"),
     route("admin/venues", "routes/api/admin/venues.tsx"),
+    // Public read-only API: API key required, documented at /developers.
+    route("v1/shows", "routes/api/v1/shows.tsx"),
+    route("v1/shows/:slug", "routes/api/v1/shows.$slug.tsx"),
+    route("v1/songs", "routes/api/v1/songs.tsx"),
+    route("v1/songs/:slug", "routes/api/v1/songs.$slug.tsx"),
+    route("v1/songs/:slug/performances", "routes/api/v1/songs.$slug.performances.tsx"),
+    route("v1/venues", "routes/api/v1/venues.tsx"),
+    route("v1/venues/:slug", "routes/api/v1/venues.$slug.tsx"),
+    route("v1/search", "routes/api/v1/search.tsx"),
+    route("v1/segues", "routes/api/v1/segues.tsx"),
+    route("v1/openapi.json", "routes/api/v1/openapi.json.tsx"),
   ]),
 
   // Admin routes

@@ -36,9 +36,12 @@ export function isFilteredListingRequest(url: URL): boolean {
  */
 export const RATE_LIMITS = {
   api: { limit: RATE_LIMIT_DEFAULTS.api, windowSeconds: 60 },
-  search: { limit: 30, windowSeconds: 60 },
+  search: { limit: RATE_LIMIT_DEFAULTS.search, windowSeconds: 60 },
   mcp: { limit: RATE_LIMIT_DEFAULTS.mcp, windowSeconds: 60 },
-  filteredListing: { limit: 20, windowSeconds: 60 },
+  // The public API (/api/v1), counted per user across all their keys. Kept apart
+  // from `api` so browsing the site and running a script don't share one budget.
+  v1: { limit: RATE_LIMIT_DEFAULTS.v1, windowSeconds: 60 },
+  filteredListing: { limit: RATE_LIMIT_DEFAULTS.filteredListing, windowSeconds: 60 },
   // Shared by every caller. A crawler spread across a residential proxy network
   // sends a request or two per IP, so no per-caller budget sees it; this one caps
   // the catalog renders it can cause in total.
@@ -177,13 +180,29 @@ async function counterRead<T>(call: () => Promise<T>, bucket: RateLimitBucket): 
   }
 }
 
-function tooManyRequests(window: number, windowSeconds: number): Response {
-  const retryAfter = (window + 1) * windowSeconds - Math.floor(Date.now() / 1000);
+/** What's left of a caller's budget this window, for the `RateLimit-*` headers. */
+export type RateLimitStatus = { limit: number; remaining: number; resetSeconds: number };
+
+export function rateLimitHeaders(status: RateLimitStatus): Record<string, string> {
+  return {
+    "RateLimit-Limit": String(status.limit),
+    "RateLimit-Remaining": String(status.remaining),
+    "RateLimit-Reset": String(status.resetSeconds),
+  };
+}
+
+function secondsUntilWindowEnds(window: number, windowSeconds: number): number {
+  return Math.max((window + 1) * windowSeconds - Math.floor(Date.now() / 1000), 1);
+}
+
+function tooManyRequests(window: number, windowSeconds: number, limit: number): Response {
+  const retryAfter = secondsUntilWindowEnds(window, windowSeconds);
   return new Response(JSON.stringify({ error: "Too many requests. Try again shortly." }), {
     status: 429,
     headers: {
       "Content-Type": "application/json",
-      "Retry-After": String(Math.max(retryAfter, 1)),
+      ...rateLimitHeaders({ limit, remaining: 0, resetSeconds: retryAfter }),
+      "Retry-After": String(retryAfter),
       // One caller's 429 must never be served to everyone from Cloudflare's cache.
       "Cache-Control": "no-store",
     },
@@ -196,14 +215,30 @@ async function enforce(
   identity: string,
   raisedLimit?: number,
 ): Promise<void> {
+  await consumeRateLimit(request, bucket, identity, raisedLimit);
+}
+
+/**
+ * Counts one request against the caller's budget and reports what's left, or
+ * throws a 429 past the limit. A counter outage reports a full budget rather
+ * than refusing (see counterRead).
+ */
+export async function consumeRateLimit(
+  request: Request,
+  bucket: RateLimitBucket,
+  identity: string,
+  raisedLimit?: number,
+): Promise<RateLimitStatus> {
   const { windowSeconds } = RATE_LIMITS[bucket];
   const limit = raisedLimit ?? RATE_LIMITS[bucket].limit;
   const { key, window } = counterKey(bucket, identity);
+  const resetSeconds = secondsUntilWindowEnds(window, windowSeconds);
 
   const count = await counterRead(() => services.redis.incrWithExpiry(key, windowSeconds), bucket);
-  if (count === null || count <= limit) return;
+  if (count === null) return { limit, remaining: limit, resetSeconds };
+  if (count <= limit) return { limit, remaining: limit - count, resetSeconds };
 
   // Once per caller per window, so a flood past the limit doesn't become a log flood.
   if (count === limit + 1) logger.info("Rate limited", { bucket, path: new URL(request.url).pathname });
-  throw tooManyRequests(window, windowSeconds);
+  throw tooManyRequests(window, windowSeconds, limit);
 }

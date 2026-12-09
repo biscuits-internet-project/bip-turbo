@@ -10,7 +10,7 @@ import {
   resolveLast10ShowsDateRange,
 } from "~/lib/performance-filter-params";
 import { shouldShowNotPlayed } from "~/lib/played-filter";
-import { SONG_FILTERS } from "~/lib/song-filters";
+import { songFilter } from "~/lib/song-filters";
 import { services } from "~/server/services";
 
 interface BaseFilter {
@@ -50,7 +50,8 @@ export async function fetchFilteredSongs(url: URL, context: PublicContext): Prom
   const attendedUserId = await resolveAttendedUserId(attendedParam, context);
 
   const hasDateRange =
-    keyParts.timeRange === "last10shows" || (keyParts.timeRange !== null && keyParts.timeRange in SONG_FILTERS);
+    keyParts.timeRange === "last10shows" ||
+    (keyParts.timeRange !== null && songFilter(keyParts.timeRange) !== undefined);
   const hasToggleFilters = !!keyParts.filters;
   const hasMusician = !!keyParts.musician;
   const hasAttendedUser = !!attendedUserId;
@@ -240,10 +241,8 @@ async function resolveDateRangeForTimeRange(
   if (timeRangeParam === "last10shows") {
     return await resolveLast10ShowsDateRange();
   }
-  if (timeRangeParam && timeRangeParam in SONG_FILTERS) {
-    const { startDate, endDate } = SONG_FILTERS[timeRangeParam];
-    return { startDate, endDate };
-  }
+  const range = timeRangeParam ? songFilter(timeRangeParam) : undefined;
+  if (range) return { startDate: range.startDate, endDate: range.endDate };
   return null;
 }
 

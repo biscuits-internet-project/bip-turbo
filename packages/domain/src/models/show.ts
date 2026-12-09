@@ -11,6 +11,8 @@ export const showSchema = z.object({
   notes: z.string().nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
+  /** Last change to the show's facts or setlist (ratings excluded). Optional: not every query selects it. */
+  contentUpdatedAt: z.date().optional(),
   likesCount: z.number().default(0),
   relistenUrl: z.string().nullable(),
   averageRating: z.number().default(0.0).nullable(),

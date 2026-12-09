@@ -3,6 +3,7 @@ import { formatDuration } from "@bip/domain";
 import { Link } from "react-router-dom";
 import { NoteworthyMarker } from "~/components/track/noteworthy-marker";
 import { usePreferences } from "~/hooks/use-preferences";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 import { cn } from "~/lib/utils";
 import { buildShowFootnotes } from "./footnotes";
 import { countSetlistEncores } from "./set-label";
@@ -60,7 +61,8 @@ export function SetlistFlow({ setlist }: { setlist: Setlist }) {
                     <TrackRatingOverlay track={track}>
                       <span
                         className={cn(
-                          "relative text-brand-primary hover:text-brand-secondary hover:underline transition-colors text-base",
+                          CONTENT_LINK_CLASS,
+                          "relative transition-colors text-base",
                           track.allTimer && "font-medium",
                         )}
                       >

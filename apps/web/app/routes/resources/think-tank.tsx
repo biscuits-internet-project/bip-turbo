@@ -1,6 +1,7 @@
 import type React from "react";
 import { cardVariants } from "~/components/ui/card";
 import { publicLoader } from "~/lib/base-loaders";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 
 export const loader = publicLoader<void>(async () => {});
 
@@ -23,12 +24,7 @@ const _p = ({ children }: { children: React.ReactNode }) => {
 };
 
 const ExternalLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    className="text-brand-primary hover:text-brand-secondary hover:underline"
-  >
+  <a href={href} target="_blank" rel="noopener noreferrer" className={CONTENT_LINK_CLASS}>
     {children}
   </a>
 );

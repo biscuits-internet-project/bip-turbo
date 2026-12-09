@@ -4,13 +4,12 @@ import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Card, CardContent, CardHeader, cardVariants } from "~/components/ui/card";
 import { publicLoader } from "~/lib/base-loaders";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 import { ROCK_OPERA_SLUG, rockOperaPath } from "~/lib/rock-operas";
+import { cn } from "~/lib/utils";
 
 const Link = (props: React.ComponentProps<typeof RouterLink>) => (
-  <RouterLink
-    {...props}
-    className={`text-brand-primary hover:text-brand-secondary hover:underline ${props.className || ""}`}
-  />
+  <RouterLink {...props} className={cn(CONTENT_LINK_CLASS, props.className)} />
 );
 
 // Define types for our data

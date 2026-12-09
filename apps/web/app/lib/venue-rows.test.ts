@@ -19,11 +19,14 @@ function venue(overrides: Partial<Venue> & Pick<Venue, "id" | "name">): Venue {
 function aggregate(overrides: Partial<VenueShowAggregate> & Pick<VenueShowAggregate, "venueId">): VenueShowAggregate {
   return {
     showCount: 1,
+    statsShowCount: 1,
     years: [2019],
     firstSlug: "2019-01-01-show",
     firstDate: "2019-01-01",
     lastSlug: "2019-12-31-show",
     lastDate: "2019-12-31",
+    statsFirstDate: "2019-01-01",
+    statsLastDate: "2019-12-31",
     ...overrides,
   };
 }

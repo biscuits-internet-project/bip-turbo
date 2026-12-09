@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Card } from "~/components/ui/card";
 import { CollapsibleSection } from "~/components/ui/collapsible-section";
 import { formatInstrumentNames } from "~/lib/instruments";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 import type { ShowLineupNotes } from "~/lib/lineup-notes";
 import { sortLineup } from "~/lib/musicians-constants";
 
@@ -54,10 +55,7 @@ export function ShowLineupSection({
         return (
           <li key={member.musician.id} className="flex items-center gap-1.5 text-sm text-content-text-secondary">
             <span>
-              <Link
-                to={`/musicians/${member.musician.slug}`}
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to={`/musicians/${member.musician.slug}`} className={CONTENT_LINK_CLASS}>
                 {member.musician.name}
               </Link>
               {instruments ? <span className="lowercase"> · {instruments}</span> : ""}

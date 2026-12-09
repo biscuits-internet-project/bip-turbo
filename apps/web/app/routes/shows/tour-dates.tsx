@@ -2,6 +2,7 @@ import type { TourDate } from "@bip/domain";
 import { Card } from "~/components/ui/card";
 import { useSerializedLoaderData } from "~/hooks/use-serialized-loader-data";
 import { publicLoader } from "~/lib/base-loaders";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 import { logger } from "~/lib/logger";
 import { getTourDatesMeta, getTourDatesStructuredData } from "~/lib/seo";
 import { services } from "~/server/services";
@@ -62,12 +63,7 @@ export default function TourDates() {
                       {td.isSoldOut ? (
                         <span className="text-content-text-tertiary">Sold out</span>
                       ) : (
-                        <a
-                          href={td.ticketUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-brand-primary hover:text-brand-secondary hover:underline"
-                        >
+                        <a href={td.ticketUrl} target="_blank" rel="noopener noreferrer" className={CONTENT_LINK_CLASS}>
                           Tickets
                         </a>
                       )}

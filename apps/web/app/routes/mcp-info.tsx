@@ -1,12 +1,13 @@
-import { Check, Code2, Copy, ExternalLink, Sparkles, Terminal, Zap } from "lucide-react";
-import { useState } from "react";
+import { Code2, ExternalLink, Sparkles, Terminal, Zap } from "lucide-react";
 import type { MetaFunction } from "react-router";
 import { Link } from "react-router";
 import { ContactDialog } from "~/components/contact/contact-dialog";
-import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
+import { CodeBlock, CopyButton } from "~/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { TEXT_LINK_CLASS } from "~/lib/interaction-styles";
 import { RATE_LIMIT_DEFAULTS } from "~/lib/rate-limit-defaults";
+import { cn } from "~/lib/utils";
 
 export const meta: MetaFunction = () => {
   return [
@@ -38,33 +39,6 @@ const OTHER_CLIENTS = [
   },
 ];
 
-function CopyButton({ text, className }: { text: string; className?: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  return (
-    <Button variant="ghost" size="sm" onClick={handleCopy} className={className}>
-      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-    </Button>
-  );
-}
-
-function CodeBlock({ code, language = "json" }: { code: string; language?: string }) {
-  return (
-    <div className="relative group">
-      <pre className="bg-black/50 rounded-lg p-4 overflow-x-auto text-sm">
-        <code className={`language-${language} text-content-text-secondary`}>{code}</code>
-      </pre>
-      <CopyButton text={code} className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" />
-    </div>
-  );
-}
-
 export default function McpInfo() {
   return (
     <div className="container mx-auto px-4 py-10 max-w-4xl">
@@ -85,10 +59,17 @@ export default function McpInfo() {
             href="https://modelcontextprotocol.io"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-brand-secondary hover:underline"
+            className={TEXT_LINK_CLASS}
           >
             Model Context Protocol
           </a>
+          .
+        </p>
+        <p className="text-content-text-secondary mt-4">
+          Building an app or service instead? Use the{" "}
+          <Link to="/developers" className={TEXT_LINK_CLASS}>
+            REST API
+          </Link>
           .
         </p>
       </div>
@@ -149,7 +130,7 @@ export default function McpInfo() {
             <strong>In an AI app:</strong> when the app asks you to sign in, it opens a browser window. Log in and click{" "}
             <strong>Authorize</strong>, and the app takes it from there. You don't need an API key for this. Don't have
             an account?{" "}
-            <Link to="/auth/register" className="text-brand-secondary hover:underline">
+            <Link to="/auth/register" className={TEXT_LINK_CLASS}>
               Sign up
             </Link>
             .
@@ -157,7 +138,7 @@ export default function McpInfo() {
           <p>
             <strong>With an API key:</strong> for scripts, services, and apps you'd rather not sign in through a
             browser. Create a key under Settings on{" "}
-            <Link to="/profile" className="text-brand-secondary hover:underline">
+            <Link to="/profile" className={TEXT_LINK_CLASS}>
               your profile
             </Link>
             . It acts as you, so keep it out of anything you share or commit. Each client's setup below shows where it
@@ -175,7 +156,7 @@ export default function McpInfo() {
             Each signed-in app or key gets {RATE_LIMIT_DEFAULTS.mcp} requests a minute. Need more for a project? Use an
             API key and{" "}
             <ContactDialog>
-              <button type="button" className="text-brand-secondary hover:underline">
+              <button type="button" className={TEXT_LINK_CLASS}>
                 get in touch
               </button>
             </ContactDialog>{" "}
@@ -252,7 +233,7 @@ export default function McpInfo() {
                     href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-brand-secondary hover:underline"
+                    className={TEXT_LINK_CLASS}
                   >
                     Anthropic's guide
                   </a>
@@ -315,7 +296,7 @@ export default function McpInfo() {
                           href={client.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-brand-secondary hover:underline font-medium"
+                          className={cn(TEXT_LINK_CLASS, "font-medium")}
                         >
                           {client.name}
                         </a>

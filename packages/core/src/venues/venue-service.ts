@@ -3,7 +3,7 @@ import type { CacheInvalidationService } from "../_shared/cache/cache-invalidati
 import type { DbClient, DbVenue } from "../_shared/database/models";
 import { buildOrderByClause, buildWhereClause } from "../_shared/database/query-utils";
 import type { QueryOptions } from "../_shared/database/types";
-import { showOrderBySql } from "../_shared/show-ordering";
+import { showOrderBySql, statsShowsSql } from "../_shared/show-ordering";
 import { slugify } from "../_shared/utils/slugify";
 import { VALID_CANADIAN_PROVINCES, VALID_COUNTRIES, VALID_US_STATES } from "./venue-constants";
 
@@ -15,11 +15,16 @@ import { VALID_CANADIAN_PROVINCES, VALID_COUNTRIES, VALID_US_STATES } from "./ve
 export interface VenueShowAggregate {
   venueId: string;
   showCount: number;
+  /** Shows counted in statistics (count_for_stats). The public API reports this one. */
+  statsShowCount: number;
   years: number[];
   firstSlug: string;
   firstDate: string;
   lastSlug: string;
   lastDate: string;
+  /** First and last count_for_stats show dates; null when the venue has none. */
+  statsFirstDate: string | null;
+  statsLastDate: string | null;
 }
 
 // Mapper functions
@@ -121,22 +126,28 @@ export class VenueService {
       Array<{
         venue_id: string;
         show_count: number;
+        stats_show_count: number;
         years: number[];
         first_slug: string;
         first_date: string;
         last_slug: string;
         last_date: string;
+        stats_first_date: string | null;
+        stats_last_date: string | null;
       }>
     >`
       SELECT
         shows.venue_id,
         COUNT(*)::int AS show_count,
+        COUNT(*) FILTER (WHERE ${statsShowsSql("shows")})::int AS stats_show_count,
         array_agg(DISTINCT date_part('year', shows.date::date)::int
                   ORDER BY date_part('year', shows.date::date)::int DESC) AS years,
         (array_agg(shows.slug ORDER BY ${orderAsc}))[1]  AS first_slug,
         (array_agg(shows.date ORDER BY ${orderAsc}))[1]  AS first_date,
         (array_agg(shows.slug ORDER BY ${orderDesc}))[1] AS last_slug,
-        (array_agg(shows.date ORDER BY ${orderDesc}))[1] AS last_date
+        (array_agg(shows.date ORDER BY ${orderDesc}))[1] AS last_date,
+        MIN(shows.date) FILTER (WHERE ${statsShowsSql("shows")}) AS stats_first_date,
+        MAX(shows.date) FILTER (WHERE ${statsShowsSql("shows")}) AS stats_last_date
       FROM shows
       WHERE shows.venue_id IS NOT NULL AND shows.date IS NOT NULL
       GROUP BY shows.venue_id
@@ -145,11 +156,14 @@ export class VenueService {
     return rows.map((row) => ({
       venueId: row.venue_id,
       showCount: row.show_count,
+      statsShowCount: row.stats_show_count,
       years: row.years,
       firstSlug: row.first_slug,
       firstDate: row.first_date,
       lastSlug: row.last_slug,
       lastDate: row.last_date,
+      statsFirstDate: row.stats_first_date,
+      statsLastDate: row.stats_last_date,
     }));
   }
 
@@ -207,6 +221,7 @@ export class VenueService {
         updatedAt: new Date(),
       },
     });
+    await this.cacheInvalidation?.invalidateVenue(result.slug);
     return mapVenueToDomainEntity(result);
   }
 

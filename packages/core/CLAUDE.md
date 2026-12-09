@@ -2,15 +2,14 @@
 
 ## Architecture
 
-- **Repository Pattern**: Each domain has a repository (e.g., `show-repository.ts`) and service (e.g., `show-service.ts`)
+- **Services**: Each domain has a service (e.g., `show-service.ts`) that queries Prisma through the injected `DbClient`. There are no repository classes.
 - **Database**: Prisma client with PostgreSQL, schema at `src/_shared/prisma/schema.prisma`
-- **Services**: Business logic layer that uses repositories
 - **Container**: Dependency injection container at `src/_shared/container.ts`
 
 ## Database Access Rules
 
-- Always use the repository pattern — don't access Prisma client directly in services
-- Database queries are centralized in repository classes
+- Services take the `DbClient` in their constructor; never import a Prisma client directly.
+- Query fragments that more than one service needs live in `src/_shared/` (show ordering, the stats predicate, the show mapper), not copied into each service.
 - Use the dependency injection container for service instantiation
 
 ## Rating aggregates MUST dedupe (one human, one vote)

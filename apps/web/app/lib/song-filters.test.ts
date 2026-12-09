@@ -1,25 +1,25 @@
 import { describe, expect, test } from "vitest";
 import {
   getTimeRangeParam,
-  SONG_FILTERS,
-  TIME_RANGE_GROUPS,
+  songFilter,
   TOGGLE_FILTER_DEFINITIONS,
   TOGGLE_FILTER_GROUPS,
+  timeRangeGroups,
 } from "./song-filters";
 
-describe("TIME_RANGE_GROUPS", () => {
+describe("timeRangeGroups", () => {
   // The groups should be ordered: Recent, Eras, Years — matching the
   // visual layout in the Time Range dropdown.
   test("has three groups: Recent, Eras, Years", () => {
-    expect(TIME_RANGE_GROUPS).toHaveLength(3);
-    expect(TIME_RANGE_GROUPS[0].label).toBe("Recent");
-    expect(TIME_RANGE_GROUPS[1].label).toBe("Eras");
-    expect(TIME_RANGE_GROUPS[2].label).toBe("Years");
+    expect(timeRangeGroups()).toHaveLength(3);
+    expect(timeRangeGroups()[0].label).toBe("Recent");
+    expect(timeRangeGroups()[1].label).toBe("Eras");
+    expect(timeRangeGroups()[2].label).toBe("Years");
   });
 
   // Recent group provides quick-access presets for commonly browsed time ranges.
   test("Recent group contains Last 10 Shows and This Year", () => {
-    const recent = TIME_RANGE_GROUPS[0];
+    const recent = timeRangeGroups()[0];
     expect(recent.options).toHaveLength(2);
     expect(recent.options[0]).toEqual({ value: "last10shows", label: "Last 10 Shows" });
     expect(recent.options[1]).toEqual({ value: "thisYear", label: "This Year" });
@@ -27,7 +27,7 @@ describe("TIME_RANGE_GROUPS", () => {
 
   // Eras group contains all band personnel eras.
   test("Eras group contains all 4 eras", () => {
-    const eras = TIME_RANGE_GROUPS[1];
+    const eras = timeRangeGroups()[1];
     expect(eras.options).toHaveLength(4);
     const eraValues = eras.options.map((o) => o.value);
     expect(eraValues).toContain("marlon");
@@ -38,7 +38,7 @@ describe("TIME_RANGE_GROUPS", () => {
 
   // Years group should span from 1995 to the current year, newest first.
   test("Years group contains years from current year down to 1995", () => {
-    const years = TIME_RANGE_GROUPS[2];
+    const years = timeRangeGroups()[2];
     const currentYear = new Date().getFullYear();
     expect(years.options[0].value).toBe(String(currentYear));
     expect(years.options[years.options.length - 1].value).toBe("1995");
@@ -46,26 +46,47 @@ describe("TIME_RANGE_GROUPS", () => {
   });
 });
 
-describe("SONG_FILTERS", () => {
+describe("timeRangeGroups after New Year", () => {
+  // The dropdown is built at render, so a server still running on New Year's Day
+  // offers the new year instead of waiting for a restart.
+  test("the Years group starts at the year of `now`", () => {
+    const years = timeRangeGroups(new Date(2027, 0, 1, 12))[2];
+    expect(years.options[0]).toEqual({ value: "2027", label: "2027" });
+  });
+});
+
+describe("songFilter", () => {
   // thisYear should resolve to the current year's date range.
   test("thisYear resolves to current year date range", () => {
     const currentYear = new Date().getFullYear();
-    const thisYear = SONG_FILTERS.thisYear;
-    expect(thisYear).toBeDefined();
-    expect(thisYear.startDate).toEqual(new Date(`${currentYear}-01-01`));
-    expect(thisYear.endDate).toEqual(new Date(`${currentYear}-12-31`));
+    const thisYear = songFilter("thisYear");
+    expect(thisYear?.startDate).toEqual(new Date(`${currentYear}-01-01`));
+    expect(thisYear?.endDate).toEqual(new Date(`${currentYear}-12-31`));
   });
 
   // Existing year and era keys should still resolve correctly.
   test("existing year keys still resolve to date ranges", () => {
-    expect(SONG_FILTERS["2024"]).toBeDefined();
-    expect(SONG_FILTERS["2024"].startDate).toEqual(new Date("2024-01-01"));
-    expect(SONG_FILTERS["2024"].endDate).toEqual(new Date("2024-12-31"));
+    expect(songFilter("2024")?.startDate).toEqual(new Date("2024-01-01"));
+    expect(songFilter("2024")?.endDate).toEqual(new Date("2024-12-31"));
   });
 
   test("existing era keys still resolve to date ranges", () => {
-    expect(SONG_FILTERS.sammy).toBeDefined();
-    expect(SONG_FILTERS.sammy.endDate).toEqual(new Date("2005-08-27"));
+    expect(songFilter("sammy")?.endDate).toEqual(new Date("2005-08-27"));
+  });
+
+  // A server started in one year keeps running into the next: the new year and
+  // thisYear must follow the date of the request, not the date the module loaded.
+  test("years follow the current date, not the module's load time", () => {
+    const newYearsDay = new Date(2027, 0, 1, 12);
+    expect(songFilter("2027", newYearsDay)?.startDate).toEqual(new Date("2027-01-01"));
+    expect(songFilter("thisYear", newYearsDay)?.startDate).toEqual(new Date("2027-01-01"));
+    expect(songFilter("2028", newYearsDay)).toBeUndefined();
+  });
+
+  test("unknown keys, years before the band, and prototype names resolve to nothing", () => {
+    expect(songFilter("1994")).toBeUndefined();
+    expect(songFilter("toString")).toBeUndefined();
+    expect(songFilter("02024")).toBeUndefined();
   });
 });
 

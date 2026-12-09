@@ -6,19 +6,13 @@ export interface SongFilterConfig {
   endDate?: Date;
 }
 
-const yearFilters: Record<string, SongFilterConfig> = Object.fromEntries(
-  Array.from({ length: new Date().getFullYear() - START_YEAR + 1 }, (_, i) => {
-    const year = START_YEAR + i;
-    return [
-      String(year),
-      {
-        label: String(year),
-        startDate: new Date(`${year}-01-01`),
-        endDate: new Date(`${year}-12-31`),
-      },
-    ];
-  }),
-);
+function yearFilter(year: number): SongFilterConfig {
+  return {
+    label: String(year),
+    startDate: new Date(`${year}-01-01`),
+    endDate: new Date(`${year}-12-31`),
+  };
+}
 
 // Drummer-era options derived from DRUMMER_ERA_INFO so the boundary dates live in
 // one place; `triscuits` is a special short window, not a drummer era.
@@ -31,40 +25,55 @@ const eraFilters: Record<string, SongFilterConfig> = {
   triscuits: { label: "Triscuits", startDate: new Date("2000-03-11"), endDate: new Date("2000-07-12") },
 };
 
-const currentYear = new Date().getFullYear();
+/**
+ * The date window for a time-range key: a year from START_YEAR through the
+ * current year, an era, or `thisYear`. Years are worked out from `now` on every
+ * call, so a server that keeps running past New Year's picks up the new year.
+ * Returns undefined for anything else (`last10shows` is resolved by a query).
+ */
+export function songFilter(key: string, now: Date = new Date()): SongFilterConfig | undefined {
+  const currentYear = now.getFullYear();
+  if (key === "thisYear") return yearFilter(currentYear);
+  if (/^\d{4}$/.test(key)) {
+    const year = Number(key);
+    return year >= START_YEAR && year <= currentYear ? yearFilter(year) : undefined;
+  }
+  return Object.hasOwn(eraFilters, key) ? eraFilters[key] : undefined;
+}
 
-export const SONG_FILTERS: Record<string, SongFilterConfig> = {
-  ...yearFilters,
-  ...eraFilters,
-  thisYear: yearFilters[String(currentYear)],
-};
-
-export const YEAR_OPTIONS = Object.entries(yearFilters)
-  .map(([value, config]) => ({ value, label: config.label }))
-  .reverse(); // Most recent first
+/** Years from the current one back to START_YEAR, worked out from `now` on every call. */
+export function yearOptions(now: Date = new Date()): { value: string; label: string }[] {
+  return Array.from({ length: now.getFullYear() - START_YEAR + 1 }, (_, i) => {
+    const year = String(now.getFullYear() - i);
+    return { value: year, label: year };
+  });
+}
 
 export const ERA_OPTIONS = Object.entries(eraFilters).map(([value, config]) => ({
   value,
   label: config.label,
 }));
 
-export const TIME_RANGE_GROUPS = [
-  {
-    label: "Recent",
-    options: [
-      { value: "last10shows", label: "Last 10 Shows" },
-      { value: "thisYear", label: "This Year" },
-    ],
-  },
-  {
-    label: "Eras",
-    options: ERA_OPTIONS,
-  },
-  {
-    label: "Years",
-    options: YEAR_OPTIONS,
-  },
-];
+/** The Time Range dropdown's groups. A function so the Years group includes the current year. */
+export function timeRangeGroups(now: Date = new Date()) {
+  return [
+    {
+      label: "Recent",
+      options: [
+        { value: "last10shows", label: "Last 10 Shows" },
+        { value: "thisYear", label: "This Year" },
+      ],
+    },
+    {
+      label: "Eras",
+      options: ERA_OPTIONS,
+    },
+    {
+      label: "Years",
+      options: yearOptions(now),
+    },
+  ];
+}
 
 /**
  * Extract the timeRange value from URL search params, accepting year/era as fallbacks

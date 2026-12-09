@@ -1,6 +1,7 @@
 import type { Logger } from "@bip/domain";
 import { AnnotationService } from "../annotations/annotation-service";
 import { ApiKeyService } from "../api-keys/api-key-service";
+import { ShowListingService } from "../api-v1/show-listing-service";
 import { AttendanceService } from "../attendances/attendance-service";
 import { AuthorService } from "../authors/author-service";
 import { BlogPostService } from "../blog-posts/blog-post-service";
@@ -42,6 +43,7 @@ export interface Services {
   instruments: InstrumentService;
   musicians: MusicianService;
   shows: ShowService;
+  showListing: ShowListingService;
   songs: SongService;
   stats: StatsService;
   tracks: TrackService;
@@ -107,6 +109,7 @@ export function createServices(container: ServiceContainer): Services {
   const raterWeightService = new RaterWeightService(container.db, aliasRulesetService);
 
   return {
+    showListing: new ShowListingService(container.db),
     annotations: new AnnotationService(container.db, container.logger, container.cacheInvalidation),
     authors: new AuthorService(container.db, container.logger, container.cacheInvalidation),
     blogPosts: new BlogPostService(container.db, container.redis, container.logger),

@@ -78,7 +78,11 @@ export function apiCallerIdentity(caller: Exclude<ApiCaller, { kind: "admin" }>)
  * A raised limit an admin granted the caller's key, if any. Signed-in OAuth apps
  * always get the default; anyone who needs more uses an API key and asks.
  */
-export function raisedLimit(caller: Exclude<ApiCaller, { kind: "admin" }>, bucket: "api" | "mcp"): number | undefined {
+export function raisedLimit(
+  caller: Exclude<ApiCaller, { kind: "admin" }>,
+  bucket: "api" | "mcp" | "v1",
+): number | undefined {
   if (caller.kind !== "apiKey") return undefined;
+  // The public API (v1) shares the key's `api` raise: both are the key's REST budget.
   return (bucket === "mcp" ? caller.mcpLimitPerMinute : caller.apiLimitPerMinute) ?? undefined;
 }

@@ -30,10 +30,14 @@ type ShowResult = {
   venue_country: string | null;
   match_score: number;
   match_details: string;
+  /** The segue run's set (S1, S2, E1…); only segue matches select it. */
+  set_info?: string | null;
 };
 
 export interface SearchOptions {
   limit: number;
+  /** Write a search_histories row (default true). The public API passes false. */
+  log?: boolean;
 }
 
 const DEFAULT_SEARCH_LIMIT = 30;
@@ -106,7 +110,7 @@ export class PostgresSearchService {
       const results = await this.performSearch(query, safeOptions);
 
       // Log the search to analytics
-      const searchHistoryId = await this.logSearch(query, results);
+      const searchHistoryId = options.log === false ? undefined : await this.logSearch(query, results);
 
       return {
         results,
@@ -118,7 +122,7 @@ export class PostgresSearchService {
       });
 
       // Log the failed search
-      await this.logSearch(query, []);
+      if (options.log !== false) await this.logSearch(query, []);
 
       throw error;
     }
@@ -708,17 +712,35 @@ export class PostgresSearchService {
     `;
   }
 
+  /**
+   * Segue matches only, for the public API: null when the query resolves fewer
+   * than two known songs (where `search` would fall back to a show search).
+   * Never written to search history.
+   */
+  async searchSegues(query: string, options: SearchOptions & { venueId?: string }): Promise<SearchResult[] | null> {
+    assertSearchQuery(query);
+    const { venueId, ...searchOptions } = options;
+    return this.findSegueMatches(query, { ...searchOptions, limit: clampSearchLimit(options.limit) }, venueId);
+  }
+
   private async searchWithSegues(query: string, options: SearchOptions): Promise<SearchResult[]> {
+    const matches = await this.findSegueMatches(query, options);
+    if (matches) return matches;
+    // Not a valid segue search, fall back to regular search
+    const showResults = await this.performShowSearch(this.normalizeQuery(query), [], [], options.limit);
+    return this.convertShowResultsToSearchResults(showResults);
+  }
+
+  private async findSegueMatches(
+    query: string,
+    options: SearchOptions,
+    venueId?: string,
+  ): Promise<SearchResult[] | null> {
     this.logger.info(`Performing segue search for: "${query}"`);
 
     // Parse the query to extract venue and segue sequence
     const parsed = await this.segueQueryParser.parse(query);
-
-    if (parsed.segueSequence.length < 2) {
-      // Not a valid segue search, fall back to regular search
-      const showResults = await this.performShowSearch(this.normalizeQuery(query), [], [], options.limit);
-      return this.convertShowResultsToSearchResults(showResults);
-    }
+    if (parsed.segueSequence.length < 2) return null;
 
     // Find matching segue runs with their IDs
     const matchingRuns = await this.segueQueryParser.findMatchingSegueRuns(parsed.segueSequence);
@@ -727,14 +749,16 @@ export class PostgresSearchService {
       return [];
     }
 
-    // Apply venue filter if present
+    // Apply venue filter if present: an explicit venue id (the public API) wins
+    // over venues the parser picked out of the query text (the site's search box).
+    const venueIds = venueId ? [venueId] : parsed.venues;
     let filteredRuns = matchingRuns;
-    if (parsed.venues.length > 0) {
+    if (venueIds.length > 0) {
       const showIds = matchingRuns.map((r) => r.showId);
       const showsAtVenues = await this.db.show.findMany({
         where: {
           id: { in: showIds },
-          venueId: { in: parsed.venues },
+          venueId: { in: venueIds },
         },
         select: { id: true },
       });
@@ -762,7 +786,7 @@ export class PostgresSearchService {
         v.country as venue_country,
         CASE
           -- If venue was explicitly filtered, give higher score
-          WHEN ${parsed.venues.length > 0} THEN 100
+          WHEN ${venueIds.length > 0} THEN 100
           -- Otherwise calculate score based on venue/location match against ALL non-segue words
           ELSE 
             70 + -- Base score for segue match
@@ -780,7 +804,8 @@ export class PostgresSearchService {
             'set', sr.set,
             'length', sr.length
           )
-        )::text as match_details
+        )::text as match_details,
+        sr.set as set_info
       FROM segue_runs sr
       JOIN shows sh ON sr.show_id = sh.id
       LEFT JOIN venues v ON sh.venue_id = v.id
@@ -955,6 +980,7 @@ export class PostgresSearchService {
         show.venue_city && show.venue_state
           ? `${show.venue_city}, ${show.venue_state}`
           : show.venue_city || show.venue_state || undefined,
+      setInfo: show.set_info ?? undefined,
       metadata: show.match_details ? { matchDetails: show.match_details } : undefined,
     }));
   }

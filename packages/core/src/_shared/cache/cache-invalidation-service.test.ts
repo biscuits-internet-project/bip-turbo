@@ -281,3 +281,38 @@ describe("CacheInvalidationService.invalidateShowListings", () => {
     expect(cloudflareCache.purgeYearListings).toHaveBeenCalledWith([2018, 2019]);
   });
 });
+
+describe("public API (v1) response caches", () => {
+  // Every v1 response is cached under api-v1:*. Any edit to shows, setlists, songs
+  // or venues can change some of them, so each of those invalidations wipes them all.
+  test.each([
+    [
+      "invalidateShowComprehensive",
+      (s: CacheInvalidationService) => s.invalidateShowComprehensive("id", "2001-12-31", [2001]),
+    ],
+    ["invalidateShowListings", (s: CacheInvalidationService) => s.invalidateShowListings([2001])],
+    ["invalidateSongCaches", (s: CacheInvalidationService) => s.invalidateSongCaches()],
+    ["invalidateVenue", (s: CacheInvalidationService) => s.invalidateVenue("the-trocadero")],
+    // /shows?musician=… filters by musician slug.
+    ["invalidateMusician", (s: CacheInvalidationService) => s.invalidateMusician("aron-magner")],
+  ])("%s wipes them", async (_name, invalidate) => {
+    const { service, cache } = makeWithEdge();
+    await invalidate(service);
+    expect(cache.delPattern).toHaveBeenCalledWith(CacheKeys.apiV1.all());
+  });
+
+  // Reviews call invalidateShow alone and aren't part of the API, so a review
+  // must not throw away the cached whole-catalog aggregates.
+  test("invalidateShow alone (a review) leaves them", async () => {
+    const { service, cache } = makeWithEdge();
+    await service.invalidateShow("2001-12-31");
+    expect(cache.delPattern).not.toHaveBeenCalledWith(CacheKeys.apiV1.all());
+  });
+
+  test("response keys sit under the wiped prefix and don't depend on param order", () => {
+    const a = CacheKeys.apiV1.response("shows", { year: 2001, limit: 100 });
+    expect(a.startsWith("api-v1:shows:")).toBe(true);
+    expect(CacheKeys.apiV1.response("shows", { limit: 100, year: 2001 })).toBe(a);
+    expect(CacheKeys.apiV1.response("shows", { limit: 100, year: 2002 })).not.toBe(a);
+  });
+});

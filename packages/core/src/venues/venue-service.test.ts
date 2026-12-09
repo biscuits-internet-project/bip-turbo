@@ -53,11 +53,14 @@ describe("VenueService.getShowAggregates", () => {
       {
         venue_id: "v1",
         show_count: 3,
+        stats_show_count: 2,
         years: [2019, 2017],
         first_slug: "2017-08-15-the-camp-bisco",
         first_date: "2017-08-15",
         last_slug: "2019-12-31-the-fillmore",
         last_date: "2019-12-31",
+        stats_first_date: "2018-04-01",
+        stats_last_date: "2019-12-31",
       },
     ]);
     const service = new VenueService({ $queryRaw: queryRaw } as never, logger);
@@ -68,11 +71,14 @@ describe("VenueService.getShowAggregates", () => {
       {
         venueId: "v1",
         showCount: 3,
+        statsShowCount: 2,
         years: [2019, 2017],
         firstSlug: "2017-08-15-the-camp-bisco",
         firstDate: "2017-08-15",
         lastSlug: "2019-12-31-the-fillmore",
         lastDate: "2019-12-31",
+        statsFirstDate: "2018-04-01",
+        statsLastDate: "2019-12-31",
       },
     ]);
   });
@@ -90,6 +96,21 @@ describe("VenueService.getShowAggregates", () => {
     const sql = joinSqlFromCall(queryRaw.mock.calls[0]).toLowerCase();
     expect(sql).toContain("group by");
     expect(sql).toContain("day_order");
+  });
+
+  // The public API's venue show count is a statistic, so it counts only
+  // count_for_stats shows, through the shared predicate.
+  test("counts stats shows separately with the shared stats predicate", async () => {
+    const queryRaw = vi.fn().mockResolvedValue([]);
+    const service = new VenueService({ $queryRaw: queryRaw } as never, logger);
+
+    await service.getShowAggregates();
+
+    const sql = joinSqlFromCall(queryRaw.mock.calls[0]).toLowerCase();
+    expect(sql).toContain("count(*) filter (where ?)::int as stats_show_count");
+    expect(sql).toContain("min(shows.date) filter (where ?) as stats_first_date");
+    expect(sql).toContain("max(shows.date) filter (where ?) as stats_last_date");
+    expect(sql).toContain("shows.count_for_stats = true");
   });
 });
 
@@ -151,5 +172,24 @@ describe("VenueService.update — resolves by slug", () => {
     await expect(
       service.update("nobody", { name: "Somewhere", city: "Town", state: "TN", country: "United States" }),
     ).rejects.toThrow('Venue with slug "nobody" not found');
+  });
+});
+
+describe("VenueService.create", () => {
+  // /venues and the public API's venue listing are cached; a new venue has to
+  // clear them or it stays invisible until the entries expire.
+  test("invalidates the venue caches", async () => {
+    const db = {
+      venue: {
+        findFirst: vi.fn().mockResolvedValue(null),
+        create: vi.fn(({ data }: { data: Record<string, unknown> }) => Promise.resolve({ id: "new", ...data })),
+      },
+    };
+    const cacheInvalidation = { invalidateVenue: vi.fn() };
+    const service = new VenueService(db as never, logger, cacheInvalidation as never);
+
+    await service.create({ name: "Red Rocks", city: "Morrison", state: "CO", country: "United States" } as never);
+
+    expect(cacheInvalidation.invalidateVenue).toHaveBeenCalledWith("red-rocks");
   });
 });

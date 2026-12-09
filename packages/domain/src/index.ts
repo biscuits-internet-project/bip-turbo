@@ -1,3 +1,4 @@
+export * from "./api-v1";
 export * from "./archive-dot-org";
 export * from "./cache-keys";
 export * from "./catalog";

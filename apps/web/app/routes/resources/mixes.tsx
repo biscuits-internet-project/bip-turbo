@@ -1,6 +1,8 @@
 import type React from "react";
 import { cardVariants } from "~/components/ui/card";
 import { publicLoader } from "~/lib/base-loaders";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
+import { cn } from "~/lib/utils";
 
 // Define types for our data
 interface Mix {
@@ -149,7 +151,7 @@ const Mixes: React.FC = () => {
                 href="https://livemusicblog.com/features/podcast-59-hippie-workout-mix-vol-1/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
+                className={CONTENT_LINK_CLASS}
               >
                 This specific mix from LiveMusicBlog.com
               </a>{" "}
@@ -168,7 +170,7 @@ const Mixes: React.FC = () => {
                 href="https://johnvantine.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
+                className={CONTENT_LINK_CLASS}
               >
                 John
               </a>
@@ -184,7 +186,7 @@ const Mixes: React.FC = () => {
                   href={mix.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-brand-primary hover:text-brand-secondary hover:underline flex items-center"
+                  className={cn(CONTENT_LINK_CLASS, "flex items-center")}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
