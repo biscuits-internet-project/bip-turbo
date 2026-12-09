@@ -21,3 +21,6 @@ export const ROW_CHIP_HOVER =
 
 /** An inline text link in body copy (the developers and MCP pages). */
 export const TEXT_LINK_CLASS = "text-brand-secondary hover:underline";
+
+/** A link to a show, song or page inside content: brand color, secondary on hover. */
+export const CONTENT_LINK_CLASS = "text-brand-primary hover:text-brand-secondary hover:underline";

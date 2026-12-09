@@ -2,6 +2,7 @@ import type React from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { publicLoader } from "~/lib/base-loaders";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 
 // Add a loader function
 export const loader = publicLoader<void>(async () => {});
@@ -42,10 +43,7 @@ const MovieScores: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-2">
             <span className="text-2xl font-bold text-content-text-primary">Akira</span>
             <span className="text-lg text-content-text-tertiary">
-              <Link
-                to="/shows/1999-12-31-theater-of-the-living-arts-philadelphia-pa"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to="/shows/1999-12-31-theater-of-the-living-arts-philadelphia-pa" className={CONTENT_LINK_CLASS}>
                 December 31, 1999 at Theater Of The Living Arts - Philadelphia, PA
               </Link>
             </span>
@@ -77,10 +75,7 @@ const MovieScores: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-2">
             <span className="text-2xl font-bold text-content-text-primary">Tron</span>
             <span className="text-lg text-content-text-tertiary">
-              <Link
-                to="/shows/2015-12-31-playstation-theater-new-york-ny"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to="/shows/2015-12-31-playstation-theater-new-york-ny" className={CONTENT_LINK_CLASS}>
                 December 31, 2015 at Playstation Theater - New York, NY
               </Link>
             </span>
@@ -101,10 +96,7 @@ const MovieScores: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-baseline gap-2">
             <span className="text-2xl font-bold text-content-text-primary">Beetlejuice</span>
             <span className="text-lg text-content-text-tertiary">
-              <Link
-                to="/shows/2026-10-31-the-palladium-worcester-ma"
-                className="text-brand-primary hover:text-brand-secondary hover:underline"
-              >
+              <Link to="/shows/2026-10-31-the-palladium-worcester-ma" className={CONTENT_LINK_CLASS}>
                 October 31, 2026 at The Palladium - Worcester, MA
               </Link>
             </span>
@@ -131,37 +123,25 @@ const MovieScores: React.FC = () => {
         <ul className="list-disc pl-8 space-y-2">
           <li>
             Disney's Alice in Wonderland -{" "}
-            <Link
-              to="/shows/2001-10-31-woodmen-of-the-world-hall-eugene-or"
-              className="text-brand-primary hover:text-brand-secondary hover:underline"
-            >
+            <Link to="/shows/2001-10-31-woodmen-of-the-world-hall-eugene-or" className={CONTENT_LINK_CLASS}>
               10/31/01 Woodmen of the World Hall, Eugene, OR
             </Link>
           </li>
           <li>
             It's The Great Pumpkin, Charlie Brown -{" "}
-            <Link
-              to="/shows/2001-11-01-wett-bar-vancouver-bc"
-              className="text-brand-primary hover:text-brand-secondary hover:underline"
-            >
+            <Link to="/shows/2001-11-01-wett-bar-vancouver-bc" className={CONTENT_LINK_CLASS}>
               11/01/01 The Wett Bar, Vancouver, BC
             </Link>
           </li>
           <li>
             Koyaanisqatsi -{" "}
-            <Link
-              to="/shows/2001-11-02-crystal-ballroom-portland-or"
-              className="text-brand-primary hover:text-brand-secondary hover:underline"
-            >
+            <Link to="/shows/2001-11-02-crystal-ballroom-portland-or" className={CONTENT_LINK_CLASS}>
               11/02/01 Crystal Ballroom, Portland, OR
             </Link>
           </li>
           <li>
             Run Lola Run -{" "}
-            <Link
-              to="/shows/2001-11-03-king-cat-theatre-seattle-wa"
-              className="text-brand-primary hover:text-brand-secondary hover:underline"
-            >
+            <Link to="/shows/2001-11-03-king-cat-theatre-seattle-wa" className={CONTENT_LINK_CLASS}>
               11/03/01 King Cat Theatre, Seattle, WA
             </Link>
           </li>

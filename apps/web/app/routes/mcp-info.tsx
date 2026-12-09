@@ -7,6 +7,7 @@ import { CodeBlock, CopyButton } from "~/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { TEXT_LINK_CLASS } from "~/lib/interaction-styles";
 import { RATE_LIMIT_DEFAULTS } from "~/lib/rate-limit-defaults";
+import { cn } from "~/lib/utils";
 
 export const meta: MetaFunction = () => {
   return [
@@ -295,7 +296,7 @@ export default function McpInfo() {
                           href={client.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-brand-secondary hover:underline font-medium"
+                          className={cn(TEXT_LINK_CLASS, "font-medium")}
                         >
                           {client.name}
                         </a>

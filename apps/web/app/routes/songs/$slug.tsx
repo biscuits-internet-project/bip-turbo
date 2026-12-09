@@ -33,6 +33,7 @@ import { notFoundUnlessRenamed } from "~/server/renamed-slug";
 import { services } from "~/server/services";
 import { computeShowUserData } from "~/server/show-user-data";
 import { computeTrackUserRatings } from "~/server/track-user-ratings";
+import { CONTENT_LINK_CLASS } from "~/lib/interaction-styles";
 
 type LoaderData = SongPageView & { dehydratedState: DehydratedState };
 
@@ -509,7 +510,7 @@ export default function SongPage() {
                       href={song.guitarTabsUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-brand-primary hover:text-brand-secondary hover:underline"
+                      className={CONTENT_LINK_CLASS}
                     >
                       View Guitar Tabs
                     </a>
