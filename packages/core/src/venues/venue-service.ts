@@ -221,6 +221,7 @@ export class VenueService {
         updatedAt: new Date(),
       },
     });
+    await this.cacheInvalidation?.invalidateVenue(result.slug);
     return mapVenueToDomainEntity(result);
   }
 

@@ -293,6 +293,8 @@ describe("public API (v1) response caches", () => {
     ["invalidateShowListings", (s: CacheInvalidationService) => s.invalidateShowListings([2001])],
     ["invalidateSongCaches", (s: CacheInvalidationService) => s.invalidateSongCaches()],
     ["invalidateVenue", (s: CacheInvalidationService) => s.invalidateVenue("the-trocadero")],
+    // /shows?musician=… filters by musician slug.
+    ["invalidateMusician", (s: CacheInvalidationService) => s.invalidateMusician("aron-magner")],
   ])("%s wipes them", async (_name, invalidate) => {
     const { service, cache } = makeWithEdge();
     await invalidate(service);

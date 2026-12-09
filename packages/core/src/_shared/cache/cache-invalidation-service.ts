@@ -61,6 +61,8 @@ export class CacheInvalidationService {
   /** After a musician edit. Pass the old and new slug when a rename moves its page. */
   async invalidateMusician(...slugs: string[]): Promise<void> {
     await this.cache.delPattern(CacheKeys.musicians.allPages());
+    // The public API filters shows by musician slug.
+    await this.cache.delPattern(CacheKeys.apiV1.all());
     await this.cloudflareCache?.purgePaths(["/musicians", ...slugs.map((slug) => `/musicians/${slug}`)]);
   }
 

@@ -174,3 +174,22 @@ describe("VenueService.update — resolves by slug", () => {
     ).rejects.toThrow('Venue with slug "nobody" not found');
   });
 });
+
+describe("VenueService.create", () => {
+  // /venues and the public API's venue listing are cached; a new venue has to
+  // clear them or it stays invisible until the entries expire.
+  test("invalidates the venue caches", async () => {
+    const db = {
+      venue: {
+        findFirst: vi.fn().mockResolvedValue(null),
+        create: vi.fn(({ data }: { data: Record<string, unknown> }) => Promise.resolve({ id: "new", ...data })),
+      },
+    };
+    const cacheInvalidation = { invalidateVenue: vi.fn() };
+    const service = new VenueService(db as never, logger, cacheInvalidation as never);
+
+    await service.create({ name: "Red Rocks", city: "Morrison", state: "CO", country: "United States" } as never);
+
+    expect(cacheInvalidation.invalidateVenue).toHaveBeenCalledWith("red-rocks");
+  });
+});
