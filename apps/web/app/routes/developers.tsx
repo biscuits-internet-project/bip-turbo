@@ -119,7 +119,8 @@ export default function Developers() {
           <li>Cache what you fetch. Setlists from years ago don't change often.</li>
           <li>
             To stay current, poll with <code>updated_since</code> instead of downloading everything again. It returns
-            shows whose details or setlist changed since the time you give.
+            shows whose details or setlist changed since the time you give. A time before the API launched in December
+            2026 can also return shows whose setlists didn't change.
           </li>
           <li>
             Send a <code>User-Agent</code> that names your app and how to reach you, so we can get in touch before
