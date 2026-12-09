@@ -1,4 +1,6 @@
+import { Link } from "react-router";
 import { Card, CardContent } from "~/components/ui/card";
+import { TEXT_LINK_CLASS } from "~/lib/interaction-styles";
 
 export function meta() {
   return [
@@ -20,7 +22,7 @@ export default function Terms() {
       <Card variant="panel">
         <CardContent className="p-6">
           <div className="prose prose-invert max-w-none space-y-6">
-            <p className="text-content-text-secondary text-sm">Last updated: {new Date().toLocaleDateString()}</p>
+            <p className="text-content-text-secondary text-sm">Last updated: December 9, 2026</p>
 
             <section>
               <h2 className="text-xl font-semibold text-content-text-primary mb-3">1. Acceptance of Terms</h2>
@@ -123,8 +125,11 @@ export default function Terms() {
             <section>
               <h2 className="text-xl font-semibold text-content-text-primary mb-3">7. API Use</h2>
               <p className="text-content-text-secondary mb-3">
-                The BIP offers a read-only API, described on our Developers page. Access requires a personal API key
-                from your account. If you use the API, you agree to:
+                The BIP offers a read-only API, described on our{" "}
+                <Link to="/developers" className={TEXT_LINK_CLASS}>
+                  Developers page
+                </Link>
+                . Access requires a personal API key from your account. If you use the API, you agree to:
               </p>
               <ul className="list-disc list-inside text-content-text-secondary space-y-1 ml-4">
                 <li>

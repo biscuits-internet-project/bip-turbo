@@ -103,7 +103,8 @@ export default function Developers() {
         </ul>
         <p>
           Over the limit you get a <code>429</code> with a <code>Retry-After</code> header. Wait that many seconds
-          before trying again. Need more for a project?{" "}
+          before trying again. Don't spread requests across extra accounts or keys to get around the limits. Need more
+          for a project?{" "}
           <ContactDialog>
             <button type="button" className={TEXT_LINK_CLASS}>
               Get in touch
@@ -145,9 +146,15 @@ export default function Developers() {
           </a>
         </p>
         <p>
-          The API is for non-commercial use. Ask us first before using it for anything you charge for, run ads on, or
-          sell. Don't resell or republish the data as a dataset. Keys are personal and we can revoke them. The full
-          rules are in our{" "}
+          The API is for non-commercial use. Before using it for anything you charge for, run ads on, or sell,{" "}
+          <ContactDialog>
+            <button type="button" className={TEXT_LINK_CLASS}>
+              ask us
+            </button>
+          </ContactDialog>{" "}
+          and get our OK in writing. Don't resell the data or redistribute it as a dataset. Keys are personal, so don't
+          share them. We may change, limit or end the API, and may revoke any key, at any time. The full rules are in
+          our{" "}
           <Link to="/terms" className={TEXT_LINK_CLASS}>
             terms
           </Link>
