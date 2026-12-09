@@ -1,5 +1,6 @@
 import type React from "react";
 import { Link } from "react-router-dom";
+import { RockOperaPlaybill } from "~/components/resources/rock-opera-playbill";
 import { SetlistList } from "~/components/setlist/setlist-list";
 import { FaviconLink } from "~/components/setlist/show-external-badges";
 import { Card, CardHeader } from "~/components/ui/card";
@@ -31,6 +32,26 @@ export function meta() {
 }
 
 // ─── Data ────────────────────────────────────────────────────────────────────
+
+const PLAYBILL_BASE_URL = "https://pub-6aa5e67069a14fc286677addbdd10c65.r2.dev/public/playbills";
+const PLAYBILL_PDF_URL = `${PLAYBILL_BASE_URL}/chemical-warfare-brigade-playbill-2000-12-30.pdf`;
+const PLAYBILL_PAGE_LABELS = [
+  "Cover",
+  "The cast",
+  "The cast, the plan and the meeting",
+  "The party through the outcome",
+  "The songs",
+  "Song notes and the band",
+];
+const playbillPages = PLAYBILL_PAGE_LABELS.map((label, index) => {
+  const page = `${PLAYBILL_BASE_URL}/chemical-warfare-brigade/page-${index + 1}`;
+  return {
+    id: `cwb-playbill-${index + 1}`,
+    url: `${page}.jpg`,
+    thumbnailUrl: `${page}-thumb.jpg`,
+    label: `Playbill page ${index + 1}: ${label}`,
+  };
+});
 
 const characters = [
   {
@@ -654,6 +675,9 @@ const ChemicalWarfareBrigade: React.FC = () => {
       >
         <h2 className="text-base font-semibold tracking-[4px] text-purple-400/60 uppercase mb-4">Contents</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-base">
+          <a href="#playbill" className="text-brand-primary hover:text-brand-secondary">
+            The Playbill
+          </a>
           <a href="#characters" className="text-brand-primary hover:text-brand-secondary">
             Characters
           </a>
@@ -693,6 +717,16 @@ const ChemicalWarfareBrigade: React.FC = () => {
           </div>
         </div>
       </nav>
+
+      {/* ── Playbill ── */}
+      <section id="playbill" className="scroll-mt-20">
+        <h2 className="text-base font-semibold tracking-[4px] text-purple-400/60 uppercase mb-2">The Playbill</h2>
+        <p className="text-sm text-content-text-tertiary mb-3">
+          The program from the Disco Biscuits' debut of the opera on December 30, 2000 at the Vanderbilt. It credits the
+          story to Lukestone Piddigan and gives the August 18, 2000 Electron show as the premiere.
+        </p>
+        <RockOperaPlaybill pages={playbillPages} pdfUrl={PLAYBILL_PDF_URL} />
+      </section>
 
       {/* ── Characters ── */}
       <section id="characters" className="scroll-mt-20">
