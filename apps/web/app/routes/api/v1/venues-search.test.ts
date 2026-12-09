@@ -135,9 +135,23 @@ describe("GET /api/v1/search", () => {
     });
     const { status, body } = await get(searchLoader, "/search?q=basis");
     expect(status).toBe(200);
-    expect(search).toHaveBeenCalledWith("basis", { limit: 30, log: false });
+    expect(search).toHaveBeenCalledWith("basis", { limit: 100, log: false });
     expect(consumeRateLimit).toHaveBeenCalledWith(expect.any(Request), "search", "user:u1", undefined);
     expect(body.data).toEqual([{ type: "song", slug: "basis-for-a-day", title: "Basis for a Day", date: null }]);
+  });
+});
+
+describe("GET /api/v1/search limit", () => {
+  // Track hits aren't exposed, so asking the search for exactly `limit` results
+  // came back short whenever tracks ranked high. Fetch the most it gives, then trim.
+  test("fills the page from exposed types and trims to limit", async () => {
+    const hit = (entityType: string, slug: string) => ({ entityType, entitySlug: slug, displayText: slug });
+    search.mockResolvedValue({
+      results: [hit("track", "t1"), hit("song", "s1"), hit("track", "t2"), hit("venue", "v1"), hit("show", "x1")],
+    });
+    const { body } = await get(searchLoader, "/search?q=basis&limit=2");
+    expect(search).toHaveBeenCalledWith("basis", { limit: 100, log: false });
+    expect(body.data.map((r: { slug: string }) => r.slug)).toEqual(["s1", "v1"]);
   });
 });
 
