@@ -12,9 +12,19 @@ vi.mock("~/lib/logger", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: 
 
 const list = vi.fn();
 const findByShowSlug = vi.fn();
+const findVenue = vi.fn();
+const findSong = vi.fn();
+const findMusician = vi.fn();
 const getOrSet = vi.fn((_key: string, fetcher: () => Promise<unknown>) => fetcher());
 vi.mock("~/server/services", () => ({
-  services: { showListing: { list }, setlists: { findByShowSlug }, cache: { getOrSet } },
+  services: {
+    showListing: { list },
+    setlists: { findByShowSlug },
+    cache: { getOrSet },
+    venues: { findBySlug: findVenue },
+    songs: { findBySlug: findSong },
+    musicians: { findBySlug: findMusician },
+  },
 }));
 
 const computeShowExternalSources = vi.fn().mockResolvedValue({});
@@ -56,6 +66,7 @@ beforeEach(() => {
   findByShowSlug.mockReset();
   computeShowExternalSources.mockClear();
   list.mockResolvedValue({ shows: [show("2001-12-31")], hasMore: false });
+  for (const find of [findVenue, findSong, findMusician]) find.mockReset().mockResolvedValue({ id: "found" });
 });
 
 describe("GET /api/v1/shows", () => {
@@ -172,12 +183,52 @@ describe("GET /api/v1/shows", () => {
 
   // Every poll carries a fresh timestamp, so caching by params would write a new
   // key per request that is never read again; the updated_since query is indexed.
-  test("a poll with updated_since skips the cache, filtered or not", async () => {
+  test("an unfiltered poll skips the cache", async () => {
     getOrSet.mockClear();
     await get(listLoader, "/shows?updated_since=2026-12-01T00:00:00Z");
-    await get(listLoader, "/shows?updated_since=2026-12-01T00:00:00Z&photos=yes");
     expect(getOrSet).not.toHaveBeenCalled();
-    expect(list).toHaveBeenCalledTimes(2);
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ updatedSince: new Date("2026-12-01T00:00:00Z") }));
+  });
+
+  // A media or source filter scans the whole catalog, so a filtered poll reads the
+  // cached catalog (every show, since polls include non-stats shows) and applies
+  // the cutoff in memory instead of rescanning on every request.
+  test("a filtered poll reads the cached catalog and cuts it at updated_since", async () => {
+    const cache = new Map<string, unknown>();
+    getOrSet.mockImplementation(async (key: string, fetcher: () => Promise<unknown>) => {
+      if (!cache.has(key)) cache.set(key, await fetcher());
+      return cache.get(key);
+    });
+    list.mockResolvedValue({
+      shows: [
+        show("2001-12-31", { contentUpdatedAt: new Date("2026-12-05T00:00:00Z") }),
+        show("2001-12-30", { contentUpdatedAt: new Date("2026-11-01T00:00:00Z") }),
+      ],
+      hasMore: false,
+    });
+
+    const first = await get(listLoader, "/shows?nugs=no&updated_since=2026-12-01T00:00:00Z");
+    const second = await get(listLoader, "/shows?nugs=no&updated_since=2026-10-01T00:00:00Z");
+
+    expect(first.body.data.map((s: { slug: string }) => s.slug)).toEqual(["2001-12-31"]);
+    expect(second.body.data.map((s: { slug: string }) => s.slug)).toEqual(["2001-12-31", "2001-12-30"]);
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ statsOnly: false, updatedSince: undefined }));
+    getOrSet.mockImplementation((_key: string, fetcher: () => Promise<unknown>) => fetcher());
+  });
+
+  // /songs and /segues reject unknown slugs; an empty list here would read as
+  // "never played" when the slug is only misspelled.
+  test.each([
+    ["venue", findVenue],
+    ["song", findSong],
+    ["musician", findMusician],
+  ])("an unknown %s slug is a 400", async (param, find) => {
+    find.mockResolvedValue(null);
+    const { status, body } = await get(listLoader, `/shows?${param}=helicoptor`);
+    expect(status).toBe(400);
+    expect(body.error.message).toBe(`${param}: no ${param} with slug "helicoptor"`);
+    expect(list).not.toHaveBeenCalled();
   });
 
   test("caches the whole response by its params", async () => {
