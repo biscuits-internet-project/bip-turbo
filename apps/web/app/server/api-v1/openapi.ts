@@ -43,6 +43,7 @@ export const API_V1_ENDPOINTS: Endpoint[] = [
     description:
       "Newest first by default. Counts only shows in statistics unless statsOnly=false, or unless updated_since is set. " +
       "updated_since returns shows whose facts or setlist changed at or after the time; rating changes and deleted shows are not reported. " +
+      "A time before the API launched (December 2026) can also return shows whose setlists didn't change. " +
       "sort=rating lists only shows with at least one rating.",
     params: showListParams,
     response: listEnvelope(showSummarySchema),
@@ -96,6 +97,7 @@ export const API_V1_ENDPOINTS: Endpoint[] = [
     summary: "Find shows where songs segued in order",
     description:
       "For example sequence=Basis > Helicopters. venue takes a venue slug. " +
+      "Each match is one run of the sequence, so a show where it ran in two sets appears once per set. " +
       `Counts against the search budget (${RATE_LIMIT_DEFAULTS.search} requests a minute).`,
     params: segueParams,
     response: listEnvelope(segueMatchSchema),

@@ -138,3 +138,36 @@ describe("PostgresSearchService.searchSegues venue filter", () => {
     expect(sqlArgs).toContainEqual(["run-1"]);
   });
 });
+
+describe("PostgresSearchService.searchSegues set", () => {
+  // The public /segues endpoint reports which set each run was in; the run's set
+  // has to come back as its own column, not only inside the match-details JSON.
+  test("carries the segue run's set into setInfo", async () => {
+    const row = {
+      show_id: "show-1",
+      show_slug: "1999-12-30-philadelphia",
+      show_date: "1999-12-30",
+      venue_name: "Electric Factory",
+      venue_city: "Philadelphia",
+      venue_state: "PA",
+      venue_country: "USA",
+      match_score: 70,
+      match_details: "{}",
+      set_info: "S2",
+    };
+    const db = { $queryRawUnsafe: vi.fn().mockResolvedValue([]), $queryRaw: vi.fn().mockResolvedValue([row]) };
+    const service = new PostgresSearchService(db as never, logger);
+    Object.assign(service, {
+      segueQueryParser: {
+        parse: vi.fn().mockResolvedValue({ segueSequence: ["a", "b"], venues: [] }),
+        findMatchingSegueRuns: vi.fn().mockResolvedValue([{ showId: "show-1", segueRunId: "run-1" }]),
+      },
+    });
+
+    const results = await service.searchSegues("Basis > Helicopters", { limit: 10 });
+
+    expect(results?.[0]?.setInfo).toBe("S2");
+    const sql = (db.$queryRaw.mock.calls[0][0] as string[]).join("?");
+    expect(sql).toMatch(/sr\.set\s+as\s+set_info/i);
+  });
+});

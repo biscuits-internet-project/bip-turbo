@@ -30,6 +30,8 @@ type ShowResult = {
   venue_country: string | null;
   match_score: number;
   match_details: string;
+  /** The segue run's set (S1, S2, E1…); only segue matches select it. */
+  set_info?: string | null;
 };
 
 export interface SearchOptions {
@@ -802,7 +804,8 @@ export class PostgresSearchService {
             'set', sr.set,
             'length', sr.length
           )
-        )::text as match_details
+        )::text as match_details,
+        sr.set as set_info
       FROM segue_runs sr
       JOIN shows sh ON sr.show_id = sh.id
       LEFT JOIN venues v ON sh.venue_id = v.id
@@ -977,6 +980,7 @@ export class PostgresSearchService {
         show.venue_city && show.venue_state
           ? `${show.venue_city}, ${show.venue_state}`
           : show.venue_city || show.venue_state || undefined,
+      setInfo: show.set_info ?? undefined,
       metadata: show.match_details ? { matchDetails: show.match_details } : undefined,
     }));
   }
