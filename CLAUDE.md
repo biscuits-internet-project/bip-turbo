@@ -100,7 +100,6 @@ This is a **monorepo** using **pnpm workspaces** with **Bun** as the runtime:
 
 ## File Naming Conventions
 
-- Repository files: `[domain]-repository.ts`
 - Service files: `[domain]-service.ts`
 - Component files: kebab-case (e.g., `review-card.tsx`)
 - Route files: React Router v7 file-based routing conventions
