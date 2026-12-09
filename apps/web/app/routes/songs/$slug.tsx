@@ -506,12 +506,7 @@ export default function SongPage() {
                   {song.tabs ? (
                     <div dangerouslySetInnerHTML={{ __html: song.tabs }} />
                   ) : song.guitarTabsUrl ? (
-                    <a
-                      href={song.guitarTabsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={CONTENT_LINK_CLASS}
-                    >
+                    <a href={song.guitarTabsUrl} target="_blank" rel="noreferrer" className={CONTENT_LINK_CLASS}>
                       View Guitar Tabs
                     </a>
                   ) : (
