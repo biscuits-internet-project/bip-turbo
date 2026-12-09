@@ -5,6 +5,7 @@ import { ContactDialog } from "~/components/contact/contact-dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { CodeBlock, CopyButton } from "~/components/ui/code-block";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { TEXT_LINK_CLASS } from "~/lib/interaction-styles";
 import { RATE_LIMIT_DEFAULTS } from "~/lib/rate-limit-defaults";
 
 export const meta: MetaFunction = () => {
@@ -57,7 +58,7 @@ export default function McpInfo() {
             href="https://modelcontextprotocol.io"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-brand-secondary hover:underline"
+            className={TEXT_LINK_CLASS}
           >
             Model Context Protocol
           </a>
@@ -65,7 +66,7 @@ export default function McpInfo() {
         </p>
         <p className="text-content-text-secondary mt-4">
           Building an app or service instead? Use the{" "}
-          <Link to="/developers" className="text-brand-secondary hover:underline">
+          <Link to="/developers" className={TEXT_LINK_CLASS}>
             REST API
           </Link>
           .
@@ -128,7 +129,7 @@ export default function McpInfo() {
             <strong>In an AI app:</strong> when the app asks you to sign in, it opens a browser window. Log in and click{" "}
             <strong>Authorize</strong>, and the app takes it from there. You don't need an API key for this. Don't have
             an account?{" "}
-            <Link to="/auth/register" className="text-brand-secondary hover:underline">
+            <Link to="/auth/register" className={TEXT_LINK_CLASS}>
               Sign up
             </Link>
             .
@@ -136,7 +137,7 @@ export default function McpInfo() {
           <p>
             <strong>With an API key:</strong> for scripts, services, and apps you'd rather not sign in through a
             browser. Create a key under Settings on{" "}
-            <Link to="/profile" className="text-brand-secondary hover:underline">
+            <Link to="/profile" className={TEXT_LINK_CLASS}>
               your profile
             </Link>
             . It acts as you, so keep it out of anything you share or commit. Each client's setup below shows where it
@@ -154,7 +155,7 @@ export default function McpInfo() {
             Each signed-in app or key gets {RATE_LIMIT_DEFAULTS.mcp} requests a minute. Need more for a project? Use an
             API key and{" "}
             <ContactDialog>
-              <button type="button" className="text-brand-secondary hover:underline">
+              <button type="button" className={TEXT_LINK_CLASS}>
                 get in touch
               </button>
             </ContactDialog>{" "}
@@ -231,7 +232,7 @@ export default function McpInfo() {
                     href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-brand-secondary hover:underline"
+                    className={TEXT_LINK_CLASS}
                   >
                     Anthropic's guide
                   </a>

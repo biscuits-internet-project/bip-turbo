@@ -42,7 +42,9 @@ export const API_V1_ENDPOINTS: Endpoint[] = [
     summary: "List shows",
     description:
       "Newest first by default. Counts only shows in statistics unless statsOnly=false, or unless updated_since is set. " +
-      "updated_since returns shows whose facts or setlist changed at or after the time; rating changes and deleted shows are not reported. " +
+      "updated_since returns shows whose facts, lineup or setlist changed at or after the time; rating changes and deleted shows are not reported. " +
+      "Poll from a few minutes before your previous poll: an edit is stamped when it starts saving, so one that finishes during a poll can carry an earlier time. " +
+      "Send UTC times ending in Z, or encode the + of an offset as %2B. " +
       "A time before the API launched (December 2026) can also return shows whose setlists didn't change. " +
       "sort=rating lists only shows with at least one rating.",
     params: showListParams,

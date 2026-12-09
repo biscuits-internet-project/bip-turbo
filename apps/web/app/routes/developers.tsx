@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ContactDialog } from "~/components/contact/contact-dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
 import { CodeBlock } from "~/components/ui/code-block";
+import { TEXT_LINK_CLASS } from "~/lib/interaction-styles";
 import { RATE_LIMIT_DEFAULTS } from "~/lib/rate-limit-defaults";
 
 export const meta: MetaFunction = () => [
@@ -44,8 +45,6 @@ function Section({ title, description, children }: { title: string; description?
   );
 }
 
-const linkClass = "text-brand-secondary hover:underline";
-
 export default function Developers() {
   return (
     <div className="container mx-auto px-4 py-10 max-w-4xl">
@@ -63,7 +62,7 @@ export default function Developers() {
         <p>
           Use this REST API for apps, websites and services that fetch data on their own schedule. If you want an AI
           assistant like Claude to answer questions about the band, connect it to our{" "}
-          <Link to="/mcp-info" className={linkClass}>
+          <Link to="/mcp-info" className={TEXT_LINK_CLASS}>
             MCP server
           </Link>{" "}
           instead.
@@ -73,7 +72,7 @@ export default function Developers() {
       <Section title="Getting a key" description="Every request needs a personal API key">
         <p>
           Create a key under Settings on{" "}
-          <Link to="/profile" className={linkClass}>
+          <Link to="/profile" className={TEXT_LINK_CLASS}>
             your profile
           </Link>{" "}
           and send it in the <code>Authorization</code> header. The same key works for MCP. Keep it on your server: the
@@ -106,7 +105,7 @@ export default function Developers() {
           Over the limit you get a <code>429</code> with a <code>Retry-After</code> header. Wait that many seconds
           before trying again. Need more for a project?{" "}
           <ContactDialog>
-            <button type="button" className={linkClass}>
+            <button type="button" className={TEXT_LINK_CLASS}>
               Get in touch
             </button>
           </ContactDialog>
@@ -119,8 +118,16 @@ export default function Developers() {
           <li>Cache what you fetch. Setlists from years ago don't change often.</li>
           <li>
             To stay current, poll with <code>updated_since</code> instead of downloading everything again. It returns
-            shows whose details or setlist changed since the time you give. A time before the API launched in December
-            2026 can also return shows whose setlists didn't change.
+            shows whose details, lineup or setlist changed since the time you give. A time before the API launched in
+            December 2026 can also return shows whose setlists didn't change.
+          </li>
+          <li>
+            Ask from a few minutes before your previous poll, not its exact time. An edit is stamped when it starts
+            saving, so one that finishes while you poll can carry a slightly earlier time and fall between your polls.
+          </li>
+          <li>
+            Send times in UTC ending in <code>Z</code>. An offset like <code>+05:00</code> needs its <code>+</code>{" "}
+            encoded as <code>%2B</code>, or it arrives as a space and the request is rejected.
           </li>
           <li>
             Send a <code>User-Agent</code> that names your app and how to reach you, so we can get in touch before
@@ -133,7 +140,7 @@ export default function Developers() {
       <Section title="Credit and terms" description="Required for every project that uses the API">
         <p>Show this line, linked to discobiscuits.net, wherever you display the data:</p>
         <p className="font-semibold text-content-text-primary">
-          <a href="https://discobiscuits.net" className={linkClass}>
+          <a href="https://discobiscuits.net" className={TEXT_LINK_CLASS}>
             {ATTRIBUTION}
           </a>
         </p>
@@ -141,7 +148,7 @@ export default function Developers() {
           The API is for non-commercial use. Ask us first before using it for anything you charge for, run ads on, or
           sell. Don't resell or republish the data as a dataset. Keys are personal and we can revoke them. The full
           rules are in our{" "}
-          <Link to="/terms" className={linkClass}>
+          <Link to="/terms" className={TEXT_LINK_CLASS}>
             terms
           </Link>
           .
@@ -175,7 +182,7 @@ export default function Developers() {
       <Section title="Reference" description="Every endpoint, parameter and field">
         <p>
           The full reference is an OpenAPI document at{" "}
-          <a href={SPEC_URL} className={linkClass}>
+          <a href={SPEC_URL} className={TEXT_LINK_CLASS}>
             {SPEC_URL}
           </a>
           . Import it into Postman, Insomnia or any OpenAPI viewer to browse the endpoints and try requests, or use it

@@ -18,3 +18,6 @@
  */
 export const ROW_CHIP_HOVER =
   "origin-center transition-all cursor-pointer hover:scale-105 hover:brightness-110 hover:saturate-150";
+
+/** An inline text link in body copy (the developers and MCP pages). */
+export const TEXT_LINK_CLASS = "text-brand-secondary hover:underline";
