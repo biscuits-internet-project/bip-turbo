@@ -154,3 +154,14 @@ describe("CacheService in-process memo", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("CacheService.getOrSet null", () => {
+  // Null reads back as a miss, so storing it only costs a Redis key per lookup
+  // of something that doesn't exist (a junk slug, say).
+  test("does not write a null result", async () => {
+    const redis = makeRedisMock();
+    const cache = new CacheService(redis, logger);
+    await expect(cache.getOrSet("missing", async () => null, { ttl: 60 })).resolves.toBeNull();
+    expect(redis.set).not.toHaveBeenCalled();
+  });
+});

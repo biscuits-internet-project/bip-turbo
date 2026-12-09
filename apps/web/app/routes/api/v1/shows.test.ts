@@ -170,6 +170,16 @@ describe("GET /api/v1/shows", () => {
     getOrSet.mockImplementation((_key: string, fetcher: () => Promise<unknown>) => fetcher());
   });
 
+  // Every poll carries a fresh timestamp, so caching by params would write a new
+  // key per request that is never read again; the updated_since query is indexed.
+  test("a poll with updated_since skips the cache, filtered or not", async () => {
+    getOrSet.mockClear();
+    await get(listLoader, "/shows?updated_since=2026-12-01T00:00:00Z");
+    await get(listLoader, "/shows?updated_since=2026-12-01T00:00:00Z&photos=yes");
+    expect(getOrSet).not.toHaveBeenCalled();
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
   test("caches the whole response by its params", async () => {
     await get(listLoader, "/shows?year=2001");
     expect(getOrSet).toHaveBeenCalledWith(expect.stringMatching(/^api-v1:shows:/), expect.any(Function), {

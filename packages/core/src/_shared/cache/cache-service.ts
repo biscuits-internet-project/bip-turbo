@@ -136,10 +136,12 @@ export class CacheService {
     }
 
     const value = await fetcher();
+    // Null reads back as a miss, so writing it would only add a key per lookup.
+    if (value === null) return value;
     await this.set(key, value, options);
     // After set() (which drops any memo entry), so the memo holds the value
-    // just written. Null is a getOrSet miss by contract; never memoize it.
-    if (memoTtlSeconds && value !== null) this.memoSet(key, value, memoTtlSeconds);
+    // just written.
+    if (memoTtlSeconds) this.memoSet(key, value, memoTtlSeconds);
     return value;
   }
 }
