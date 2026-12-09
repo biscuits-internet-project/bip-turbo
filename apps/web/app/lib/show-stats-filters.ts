@@ -6,14 +6,14 @@ import {
   matchesExternalSources,
   matchesMediaCounts,
 } from "~/lib/show-source-filters";
-import { getTimeRangeParam, SONG_FILTERS } from "~/lib/song-filters";
+import { getTimeRangeParam, songFilter } from "~/lib/song-filters";
 import { parseTriState } from "~/lib/tri-state-filter";
 
 /** How many shows back the "Last 10 Shows" time range reaches. */
 const RECENT_SHOWS_WINDOW = 10;
 
 export interface ShowStatsFilterState {
-  /** A key from SONG_FILTERS, `"last10shows"`, or `"all"`. */
+  /** A songFilter key, `"last10shows"`, or `"all"`. */
   timeRange: string;
   /** Free text matched against date, venue, city, and state. */
   search: string;
@@ -119,7 +119,7 @@ function resolveDateWindow(timeRange: string, rows: ShowStatsRow[]): { start?: s
     const boundary = rows[Math.min(RECENT_SHOWS_WINDOW, rows.length) - 1];
     return boundary ? { start: boundary.date } : null;
   }
-  const range = SONG_FILTERS[timeRange];
+  const range = songFilter(timeRange);
   if (!range) return null;
   return {
     start: range.startDate?.toISOString().slice(0, 10),

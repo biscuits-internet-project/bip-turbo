@@ -1,7 +1,7 @@
 import type { PerformanceFilterOptions } from "@bip/core/page-composers/song-page-composer";
 import { CacheKeys } from "@bip/domain/cache-keys";
 import type { PublicContext } from "~/lib/base-loaders";
-import { getTimeRangeParam, SONG_FILTERS, STANDALONE_TOGGLE_KEY, TOGGLE_FILTER_DEFINITIONS } from "~/lib/song-filters";
+import { getTimeRangeParam, STANDALONE_TOGGLE_KEY, songFilter, TOGGLE_FILTER_DEFINITIONS } from "~/lib/song-filters";
 import { services } from "~/server/services";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -78,9 +78,9 @@ export async function parsePerformanceFilters(url: URL, context: PublicContext):
     const dateRange = await resolveLast10ShowsDateRange();
     if (dateRange) filters.startDate = dateRange.startDate;
   } else if (keyParts.timeRange) {
-    const dateRange = SONG_FILTERS[keyParts.timeRange];
-    if (dateRange.startDate) filters.startDate = dateRange.startDate;
-    if (dateRange.endDate) filters.endDate = dateRange.endDate;
+    const dateRange = songFilter(keyParts.timeRange);
+    if (dateRange?.startDate) filters.startDate = dateRange.startDate;
+    if (dateRange?.endDate) filters.endDate = dateRange.endDate;
   }
   if (keyParts.kind) filters.kind = keyParts.kind;
   if (keyParts.author) filters.authorId = keyParts.author;
@@ -150,7 +150,9 @@ export function normalizeFilterKeyParts(params: URLSearchParams): {
 } {
   const timeRangeRaw = getTimeRangeParam(params);
   const timeRange =
-    timeRangeRaw === "last10shows" || (timeRangeRaw !== null && timeRangeRaw in SONG_FILTERS) ? timeRangeRaw : null;
+    timeRangeRaw === "last10shows" || (timeRangeRaw !== null && songFilter(timeRangeRaw) !== undefined)
+      ? timeRangeRaw
+      : null;
 
   const kindRaw = params.get("kind");
   const kind = kindRaw && isSongKind(kindRaw) ? kindRaw : null;

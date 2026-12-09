@@ -1,5 +1,5 @@
 import { resolveLast10ShowsDateRange } from "~/lib/performance-filter-params";
-import { SONG_FILTERS } from "~/lib/song-filters";
+import { songFilter } from "~/lib/song-filters";
 
 export type DateRange = { from?: string; to?: string };
 
@@ -14,7 +14,7 @@ export async function resolveTimeRange(key: string): Promise<DateRange | null> {
     const range = await resolveLast10ShowsDateRange();
     return range ? { from: day(range.startDate) } : {};
   }
-  const filter = Object.hasOwn(SONG_FILTERS, key) ? SONG_FILTERS[key] : undefined;
+  const filter = songFilter(key);
   if (!filter) return null;
   return {
     from: filter.startDate ? day(filter.startDate) : undefined,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   getTimeRangeParam,
-  SONG_FILTERS,
+  songFilter,
   TIME_RANGE_GROUPS,
   TOGGLE_FILTER_DEFINITIONS,
   TOGGLE_FILTER_GROUPS,
@@ -46,26 +46,38 @@ describe("TIME_RANGE_GROUPS", () => {
   });
 });
 
-describe("SONG_FILTERS", () => {
+describe("songFilter", () => {
   // thisYear should resolve to the current year's date range.
   test("thisYear resolves to current year date range", () => {
     const currentYear = new Date().getFullYear();
-    const thisYear = SONG_FILTERS.thisYear;
-    expect(thisYear).toBeDefined();
-    expect(thisYear.startDate).toEqual(new Date(`${currentYear}-01-01`));
-    expect(thisYear.endDate).toEqual(new Date(`${currentYear}-12-31`));
+    const thisYear = songFilter("thisYear");
+    expect(thisYear?.startDate).toEqual(new Date(`${currentYear}-01-01`));
+    expect(thisYear?.endDate).toEqual(new Date(`${currentYear}-12-31`));
   });
 
   // Existing year and era keys should still resolve correctly.
   test("existing year keys still resolve to date ranges", () => {
-    expect(SONG_FILTERS["2024"]).toBeDefined();
-    expect(SONG_FILTERS["2024"].startDate).toEqual(new Date("2024-01-01"));
-    expect(SONG_FILTERS["2024"].endDate).toEqual(new Date("2024-12-31"));
+    expect(songFilter("2024")?.startDate).toEqual(new Date("2024-01-01"));
+    expect(songFilter("2024")?.endDate).toEqual(new Date("2024-12-31"));
   });
 
   test("existing era keys still resolve to date ranges", () => {
-    expect(SONG_FILTERS.sammy).toBeDefined();
-    expect(SONG_FILTERS.sammy.endDate).toEqual(new Date("2005-08-27"));
+    expect(songFilter("sammy")?.endDate).toEqual(new Date("2005-08-27"));
+  });
+
+  // A server started in one year keeps running into the next: the new year and
+  // thisYear must follow the date of the request, not the date the module loaded.
+  test("years follow the current date, not the module's load time", () => {
+    const newYearsDay = new Date(2027, 0, 1, 12);
+    expect(songFilter("2027", newYearsDay)?.startDate).toEqual(new Date("2027-01-01"));
+    expect(songFilter("thisYear", newYearsDay)?.startDate).toEqual(new Date("2027-01-01"));
+    expect(songFilter("2028", newYearsDay)).toBeUndefined();
+  });
+
+  test("unknown keys, years before the band, and prototype names resolve to nothing", () => {
+    expect(songFilter("1994")).toBeUndefined();
+    expect(songFilter("toString")).toBeUndefined();
+    expect(songFilter("02024")).toBeUndefined();
   });
 });
 
