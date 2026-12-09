@@ -60,7 +60,8 @@ export default function Resources(): ReactElement {
             <ResourceCard
               title="The Chemical Warfare Brigade"
               content="The band's second full length rock opera, written by Marc Brownstein, and debuted Dec 30, 2000 at the Vanderbilt on Long Island."
-              image="https://pub-6aa5e67069a14fc286677addbdd10c65.r2.dev/public/cwb.jpg"
+              image="https://pub-6aa5e67069a14fc286677addbdd10c65.r2.dev/public/playbills/cwb-playbill-cover.jpg"
+              imagePosition="top"
               url={rockOperaPath(ROCK_OPERA_SLUG.CHEMICAL_WARFARE_BRIGADE)}
             />
           </div>

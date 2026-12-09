@@ -1,20 +1,26 @@
 import { Link } from "react-router-dom";
 import { Card } from "~/components/ui/card";
+import { cn } from "~/lib/utils";
 
 interface ResourceCardProps {
   title: string;
   content: string;
   image: string;
   url: string;
+  // Anchor the crop to the top for images whose subject sits there, like a program cover.
+  imagePosition?: "center" | "top";
 }
 
-export default function ResourceCard({ title, content, image, url }: ResourceCardProps) {
+export default function ResourceCard({ title, content, image, url, imagePosition = "center" }: ResourceCardProps) {
   return (
     <Link to={url} className="block h-full no-underline">
       <Card className="h-full hover:border-brand-primary/60 transition-all duration-300 overflow-hidden">
         <div className="relative h-[400px] overflow-hidden">
           <img
-            className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+            className={cn(
+              "w-full h-full object-cover transition-transform duration-500 hover:scale-110",
+              imagePosition === "top" && "object-top",
+            )}
             src={image}
             alt={title}
           />
