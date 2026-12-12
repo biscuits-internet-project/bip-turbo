@@ -235,7 +235,7 @@ export const CacheKeys = {
    * song and venue invalidations wipe the whole prefix.
    */
   apiV1: {
-    response: (endpoint: string, params: CacheFilters) => `api-v1:${endpoint}:${hashFilters(params)}:v1`,
+    response: (endpoint: string, params: CacheFilters) => `api-v1:${endpoint}:${hashFilters(params)}:v2`,
     all: () => "api-v1:*",
   },
 } as const;

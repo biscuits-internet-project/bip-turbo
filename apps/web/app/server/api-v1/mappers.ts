@@ -73,6 +73,7 @@ function toApiTrack(track: TrackLight, footnotes: string[]): ApiTrack {
     flags: (track.flags ?? []).map(camelFlag),
     allTimer: !!track.allTimer,
     jamChart: isNoteworthy(track),
+    duration: track.duration ?? null,
   };
 }
 

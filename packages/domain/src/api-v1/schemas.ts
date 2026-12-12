@@ -47,6 +47,7 @@ export const apiTrackSchema = z.object({
   flags: z.array(z.string()),
   allTimer: z.boolean(),
   jamChart: z.boolean(),
+  duration: z.number().int().nullable().describe("Track length in seconds, when known"),
 });
 
 export const apiSetSchema = z.object({

@@ -130,7 +130,7 @@ describe("toApiShow", () => {
       {
         label: "Set 1",
         sort: 1,
-        tracks: [track("t1", 1, "S1", { segue: ">" }), track("t2", 2, "S1", { flags: ["ENDING_ONLY"] })],
+        tracks: [track("t1", 1, "S1", { segue: ">", duration: 754 }), track("t2", 2, "S1", { flags: ["ENDING_ONLY"] })],
       },
       { label: "Encore", sort: 3, tracks: [track("t3", 1, "E1", { allTimer: true })] },
     ],
@@ -152,6 +152,11 @@ describe("toApiShow", () => {
     expect(out.sets[0].tracks[1].flags).toEqual(["endingOnly"]);
     expect(out.sets[1].tracks[0]).toMatchObject({ allTimer: true, jamChart: true });
     expect(out.sets[0].tracks[0].jamChart).toBe(false);
+  });
+
+  test("carries each track's duration in seconds, null when unknown", () => {
+    const out = toApiShow(setlist);
+    expect(out.sets[0].tracks.map((t) => t.duration)).toEqual([754, null]);
   });
 
   test("matches the schema", () => {
